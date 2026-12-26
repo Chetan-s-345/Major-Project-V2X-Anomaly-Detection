@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import NotificationToast from './NotificationToast';
+import V2XBrandingPanel from './V2XBrandingPanel';
 
 const Layout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -11,6 +12,9 @@ const Layout = () => {
     <div className="relative min-h-screen bg-[#070B14] text-slate-100 cyber-grid flex">
       {/* Sidebar Navigation */}
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+
+      {/* Left-Side Empty Gutter Branding Showcase (wide screens only, non-overlapping) */}
+      <V2XBrandingPanel />
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 lg:pl-72 transition-all duration-300">

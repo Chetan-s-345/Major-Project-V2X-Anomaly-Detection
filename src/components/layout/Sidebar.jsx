@@ -9,7 +9,6 @@ import {
   Crosshair,
   FileCode2,
   Wifi,
-  ShieldCheck,
   Cpu,
   Layers,
   ChevronRight,
@@ -92,9 +91,89 @@ const Sidebar = ({ isOpen, onClose }) => {
       >
         {/* Brand Header */}
         <div className="p-5 border-b border-cyber-border/80 bg-gradient-to-b from-slate-900/60 to-transparent">
-          <div className="flex items-center gap-3">
-            <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-400/40 text-cyan-400 shadow-glow-cyan">
-              <ShieldCheck className="w-6 h-6 animate-pulse" />
+          <div className="flex items-center gap-3.5">
+            <div
+              className="relative flex items-center justify-center w-12 h-12 shrink-0 rounded-xl bg-gradient-to-br from-cyan-500/25 via-slate-900 to-blue-950/70 border border-cyan-400/60 shadow-[0_0_22px_rgba(0,240,255,0.38)]"
+              title="V2X SENTINEL Autonomous Vehicle Telemetry"
+            >
+              <svg
+                viewBox="0 0 48 44"
+                className="w-10 h-10 overflow-visible"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-label="V2X SENTINEL futuristic vehicle logo"
+              >
+                <defs>
+                  <linearGradient id="sidebarCarBody" x1="5" y1="20" x2="43" y2="36" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#0f172a" />
+                    <stop offset="55%" stopColor="#162844" />
+                    <stop offset="100%" stopColor="#0891b2" stopOpacity="0.55" />
+                  </linearGradient>
+                  <filter id="sidebarNeonGlow" x="-35%" y="-35%" width="170%" height="170%">
+                    <feGaussianBlur stdDeviation="1.3" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                {/* Neon-Cyan Wireless V2X Communication Waves */}
+                <g filter="url(#sidebarNeonGlow)">
+                  <path
+                    d="M12.5 11.5C18.8 5.2 29.2 5.2 35.5 11.5"
+                    stroke="#00F0FF"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    opacity="0.72"
+                  />
+                  <path
+                    d="M16.2 14.8C20.5 10.6 27.5 10.6 31.8 14.8"
+                    stroke="#22D3EE"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    opacity="0.92"
+                  />
+                  <path
+                    d="M19.8 18C22.1 15.8 25.9 15.8 28.2 18"
+                    stroke="#A5F3FC"
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="24" cy="20.4" r="1.5" fill="#00F0FF" />
+                </g>
+
+                {/* Futuristic Autonomous Vehicle Silhouette */}
+                <path
+                  d="M6.2 32.8L5.3 29C5 27.8 5.8 26.6 7 26.4L12.5 25.2L17.8 20.6C19.2 19.5 21 19 22.8 19H29.4C31.5 19 33.4 19.9 34.8 21.4L38.4 25.2L42.2 26.1C43.4 26.4 44.2 27.4 44.2 28.7V31.6C44.2 32.4 43.5 33.1 42.7 33.1H39.6"
+                  fill="url(#sidebarCarBody)"
+                  stroke="#00F0FF"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+
+                {/* Illuminated Cockpit Canopy */}
+                <path
+                  d="M17.2 25L20.1 21.5H29.7L33.4 25H17.2Z"
+                  fill="#00F0FF"
+                  fillOpacity="0.32"
+                  stroke="#67E8F9"
+                  strokeWidth="1"
+                  strokeLinejoin="round"
+                />
+
+                {/* Cyan Chassis Underglow, Headlight & Taillight Streaks */}
+                <path d="M17.8 33.1H32.2" stroke="#00F0FF" strokeWidth="1.5" strokeLinecap="round" />
+                <path d="M40.5 28.2H43.6" stroke="#A5F3FC" strokeWidth="1.8" strokeLinecap="round" />
+                <path d="M5.8 28.5H7.8" stroke="#38BDF8" strokeWidth="1.6" strokeLinecap="round" />
+
+                {/* Futuristic Illuminated Wheels */}
+                <circle cx="13.8" cy="33.1" r="3.6" fill="#070B14" stroke="#00F0FF" strokeWidth="1.7" />
+                <circle cx="13.8" cy="33.1" r="1.25" fill="#A5F3FC" />
+                <circle cx="35.6" cy="33.1" r="3.6" fill="#070B14" stroke="#00F0FF" strokeWidth="1.7" />
+                <circle cx="35.6" cy="33.1" r="1.25" fill="#A5F3FC" />
+              </svg>
               <div className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />
             </div>
             <div>

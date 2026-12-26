@@ -337,16 +337,16 @@ def extract_features_from_dict(
         prev = history[-1]
         has_prev = 1.0
         if explicit_dt is not None:
-            dt = float(explicit_dt)
+            dt = _safe_float(packet, "dt", 1.0)
         elif send_time is not None and prev.get("sendTime") is not None:
-            dt = float(send_time) - float(prev["sendTime"])
+            dt = _safe_float(packet, "sendTime", 0.0) - float(prev["sendTime"])
         else:
             dt = 1.0
         dt_safe = max(dt, 1e-4)
-        dx = float(packet["dx"]) if packet.get("dx") is not None else (posx - prev["posx"])
-        dy = float(packet["dy"]) if packet.get("dy") is not None else (posy - prev["posy"])
-        dvx = float(packet["dvx"]) if packet.get("dvx") is not None else (spdx - prev["spdx"])
-        dvy = float(packet["dvy"]) if packet.get("dvy") is not None else (spdy - prev["spdy"])
+        dx = _safe_float(packet, "dx", posx - prev["posx"]) if packet.get("dx") is not None else (posx - prev["posx"])
+        dy = _safe_float(packet, "dy", posy - prev["posy"]) if packet.get("dy") is not None else (posy - prev["posy"])
+        dvx = _safe_float(packet, "dvx", spdx - prev["spdx"]) if packet.get("dvx") is not None else (spdx - prev["spdx"])
+        dvy = _safe_float(packet, "dvy", spdy - prev["spdy"]) if packet.get("dvy") is not None else (spdy - prev["spdy"])
         dhed_x = hedx - prev["hedx"]
         dhed_y = hedy - prev["hedy"]
         dax = aclx - prev["aclx"]
@@ -358,7 +358,7 @@ def extract_features_from_dict(
         vprev_x, vprev_y = prev["spdx"], prev["spdy"]
     elif has_explicit_delta:
         has_prev = 1.0
-        dt = float(explicit_dt) if explicit_dt is not None else 1.0
+        dt = _safe_float(packet, "dt", 1.0) if explicit_dt is not None else 1.0
         dt_safe = max(dt, 1e-4)
         dx = _safe_float(packet, "dx", spdx * dt)
         dy = _safe_float(packet, "dy", spdy * dt)
@@ -445,7 +445,7 @@ def extract_features_from_dict(
         roll_angle_diff_mean = angle_diff
 
     state_snapshot = {
-        "sendTime": float(send_time) if send_time is not None else None,
+        "sendTime": _safe_float(packet, "sendTime", 0.0) if send_time is not None else None,
         "posx": posx, "posy": posy,
         "spdx": spdx, "spdy": spdy,
         "aclx": aclx, "acly": acly,

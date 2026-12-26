@@ -76,3 +76,85 @@
   font-feature-settings: 'tnum' on, 'lnum' on;
 }
 
+/* Subtle futuristic animations for V2X Vehicle Detection branding showcase */
+@keyframes v2xFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes v2xWavePulse {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes v2xScanSweep {
+  0% {
+    transform: translateY(-20%);
+    opacity: 0;
+  }
+  15%, 85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(230%);
+    opacity: 0;
+  }
+}
+
+@keyframes v2xParticleRise {
+  0% {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  25%, 75% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(-48px);
+    opacity: 0;
+  }
+}
+
+@keyframes v2xNeonBreathe {
+  0%, 100% {
+    filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.5));
+  }
+  50% {
+    filter: drop-shadow(0 0 15px rgba(56, 189, 248, 0.85));
+  }
+}
+
+.animate-v2x-fade-in {
+  animation: v2xFadeIn 0.8s ease-out both;
+}
+
+.animate-v2x-wave {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: v2xWavePulse 2.8s ease-in-out infinite;
+}
+
+.animate-v2x-scan {
+  animation: v2xScanSweep 4.6s ease-in-out infinite;
+}
+
+.animate-v2x-particle {
+  animation: v2xParticleRise 5.5s linear infinite;
+}
+
+.animate-v2x-neon {
+  animation: v2xNeonBreathe 3.4s ease-in-out infinite;
+}
+

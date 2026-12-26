@@ -282,7 +282,12 @@ const ThreatAnalytics = () => {
                           {evt.vehicleId}
                         </td>
                         <td className="py-3 px-3.5 text-slate-200">
-                          {evt.attackType}
+                          <div className="flex items-center gap-2">
+                            <Badge variant={evt.severity === 'NONE' || evt.verificationStatus === 'VERIFIED' ? 'SUCCESS' : 'DANGER'} size="xs">
+                              {evt.verificationStatus || (evt.severity === 'NONE' ? 'VERIFIED' : 'MALICIOUS')}
+                            </Badge>
+                            <span>{evt.attackType}</span>
+                          </div>
                         </td>
                         <td className="py-3 px-3.5">
                           <Badge variant={evt.severity} size="xs">

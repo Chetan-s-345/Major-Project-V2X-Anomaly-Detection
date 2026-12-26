@@ -128,6 +128,7 @@ class CandidateClass(BaseModel):
 class PredictionResult(BaseModel):
     predicted_class_id: int
     class_name: str
+    verification_status: Optional[str] = "VERIFIED"
     is_malicious: bool
     category: str
     severity: str

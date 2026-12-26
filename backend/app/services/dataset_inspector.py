@@ -134,11 +134,12 @@ class DatasetInspectorService:
                     clean_k = int(k) if pd.notnull(k) and isinstance(k, (int, np.integer, float)) and float(k).is_integer() else (str(k) if pd.notnull(k) else "Missing")
                     class_value_counts[clean_k] = class_value_counts.get(clean_k, 0) + int(v)
 
-            # Accumulate chunked traffic trend by chunk/time progression (for dashboard real-data chart)
+            # Accumulate chunked traffic trend vectorized (avoids 3.19M Python lambda calls holding GIL)
             if target_column in chunk.columns:
-                is_norm = chunk[target_column].apply(
-                    lambda x: str(x).strip().lower() in ["0", "0.0", "normal", "none"]
-                )
+                if pd.api.types.is_numeric_dtype(chunk[target_column]):
+                    is_norm = (chunk[target_column].fillna(-1) == 0)
+                else:
+                    is_norm = chunk[target_column].astype(str).str.strip().str.lower().isin(["0", "0.0", "normal", "none"])
                 norm_n = int(is_norm.sum())
                 anom_n = int(len(chunk) - norm_n)
             else:

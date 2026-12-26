@@ -381,7 +381,7 @@ class ModelService:
         t0 = time.perf_counter()
         use_hist = bool(packet.get("use_history", True))
         features = self._extract_features_for_packet(packet, use_history=use_hist)
-        X_raw = np.array([features], dtype=np.float64)
+        X_raw = np.nan_to_num(np.array([features], dtype=np.float64), nan=0.0, posinf=0.0, neginf=0.0)
         scaler = self._resolve_scaler(model_key)
         X_scaled = scaler.transform(X_raw)
 
@@ -389,22 +389,28 @@ class ModelService:
         probabilities = clf.predict_proba(X_scaled)[0]
         t_elapsed_ms = (time.perf_counter() - t0) * 1000.0
 
-        class_name = self.class_mapping.get(pred_class_id, f"Attack Class {pred_class_id}")
+        classes_arr = [int(c) for c in getattr(clf, "classes_", range(len(probabilities)))]
+        pred_idx = classes_arr.index(pred_class_id) if pred_class_id in classes_arr else int(np.argmax(probabilities))
+        pred_class_id = classes_arr[pred_idx]
+        zero_idx = classes_arr.index(0) if 0 in classes_arr else 0
+
         tax_info = VEREMI_ATTACK_MAPPING.get(pred_class_id, {
-            "name": class_name,
+            "name": self.class_mapping.get(pred_class_id, f"Attack Class {pred_class_id}"),
             "category": "Misbehavior" if pred_class_id != 0 else "Normal",
             "severity": "HIGH" if pred_class_id != 0 else "NONE"
         })
+        class_name = self.class_mapping.get(pred_class_id) or tax_info.get("name", f"Attack Class {pred_class_id}")
 
         is_malicious = (pred_class_id != 0)
-        confidence = float(probabilities[pred_class_id]) * 100.0
-        anomaly_score = float(1.0 - probabilities[0])
+        verification_status = "MALICIOUS" if is_malicious else "VERIFIED"
+        confidence = float(probabilities[pred_idx]) * 100.0
+        anomaly_score = float(1.0 - probabilities[zero_idx]) if 0 in classes_arr else float(is_malicious)
 
         top_indices = np.argsort(probabilities)[::-1][:3]
         top_candidates = [
             {
-                "class_id": int(idx),
-                "name": self.class_mapping.get(int(idx), f"Class {idx}"),
+                "class_id": int(classes_arr[idx]),
+                "name": self.class_mapping.get(int(classes_arr[idx])) or VEREMI_ATTACK_MAPPING.get(int(classes_arr[idx]), {}).get("name", f"Class {classes_arr[idx]}"),
                 "probability": round(float(probabilities[idx]) * 100.0, 2),
             }
             for idx in top_indices
@@ -413,6 +419,7 @@ class ModelService:
         return {
             "predicted_class_id": pred_class_id,
             "class_name": class_name,
+            "verification_status": verification_status,
             "is_malicious": is_malicious,
             "category": tax_info.get("category", "Misbehavior"),
             "severity": tax_info.get("severity", "CRITICAL" if is_malicious else "NONE"),
@@ -459,12 +466,14 @@ class ModelService:
                 feat = extract_features_from_dict(p, history=None)
             feature_matrix.append(feat)
 
-        X_raw = np.array(feature_matrix, dtype=np.float64)
+        X_raw = np.nan_to_num(np.array(feature_matrix, dtype=np.float64), nan=0.0, posinf=0.0, neginf=0.0)
         scaler = self._resolve_scaler(model_key)
         X_scaled = scaler.transform(X_raw)
 
         pred_classes = clf.predict(X_scaled)
         prob_matrix = clf.predict_proba(X_scaled)
+        classes_arr = [int(c) for c in getattr(clf, "classes_", range(len(self.class_mapping)))]
+        normal_idx = classes_arr.index(0) if 0 in classes_arr else 0
 
         total_elapsed_ms = (time.perf_counter() - t0) * 1000.0
         avg_latency_ms = total_elapsed_ms / len(packets)
@@ -482,22 +491,26 @@ class ModelService:
             else:
                 normal_count += 1
 
-            cname = self.class_mapping.get(cid, f"Class {cid}")
             tax_info = VEREMI_ATTACK_MAPPING.get(cid, {
-                "name": cname,
+                "name": self.class_mapping.get(cid, f"Class {cid}"),
                 "category": "Misbehavior" if is_mal else "Normal",
                 "severity": "HIGH" if is_mal else "NONE"
             })
+            cname = self.class_mapping.get(cid) or tax_info.get("name", f"Class {cid}")
+            cid_idx = classes_arr.index(cid) if cid in classes_arr else 0
+            p_cid = float(probs[cid_idx]) if cid_idx < len(probs) else 0.0
+            p_normal = float(probs[normal_idx]) if normal_idx < len(probs) else 0.0
 
             results.append({
                 "packet_index": i,
                 "predicted_class_id": cid,
                 "class_name": cname,
+                "verification_status": "MALICIOUS" if is_mal else "VERIFIED",
                 "is_malicious": is_mal,
                 "category": tax_info.get("category", "Normal"),
                 "severity": tax_info.get("severity", "NONE"),
-                "confidence_pct": round(float(probs[cid]) * 100.0, 2),
-                "anomaly_score": round(float(1.0 - probs[0]), 4),
+                "confidence_pct": round(p_cid * 100.0, 2),
+                "anomaly_score": round(float(max(0.0, min(1.0, 1.0 - p_normal))), 4),
                 "vehicle_id": str(p_dict.get("vehicle_id") or p_dict.get("sender_id") or p_dict.get("senderPseudo") or f"0xVEH-{i:03d}"),
             })
 

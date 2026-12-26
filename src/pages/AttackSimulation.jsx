@@ -101,6 +101,27 @@ const AttackSimulation = () => {
   const [rssi, setRssi] = useState(-68.0);
   const [isInjecting, setIsInjecting] = useState(false);
 
+  const handleAttackTypeChange = (nextType) => {
+    setAttackType(nextType);
+    if (nextType === 'Speed Anomaly') {
+      setSpeedDelta(-75.0);
+      setPosLeap(0.0);
+      setFrequency(10.0);
+    } else if (nextType === 'Position Spoofing') {
+      setSpeedDelta(0.0);
+      setPosLeap(48.5);
+      setFrequency(10.0);
+    } else if (nextType === 'DoS / Channel Flooding') {
+      setSpeedDelta(0.0);
+      setPosLeap(0.0);
+      setFrequency(220.0);
+    } else {
+      setSpeedDelta(0.0);
+      setPosLeap(0.0);
+      setFrequency(10.0);
+    }
+  };
+
   const handleSelectScenario = (sc) => {
     setActiveScenario(sc);
     setAttackType(sc.params.attackType);
@@ -234,7 +255,7 @@ const AttackSimulation = () => {
                 <label className="text-slate-300 block mb-1">Attack Classification Vector</label>
                 <select
                   value={attackType}
-                  onChange={(e) => setAttackType(e.target.value)}
+                  onChange={(e) => handleAttackTypeChange(e.target.value)}
                   className="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white focus:outline-none focus:border-cyan-500/50 cursor-pointer"
                 >
                   <option value="Speed Anomaly">Speed Anomaly (Phantom Deceleration / Acceleration)</option>
@@ -364,7 +385,7 @@ const AttackSimulation = () => {
                   </div>
 
                   <p className="text-xs text-slate-300 font-sans leading-relaxed">
-                    The <span className="text-cyan-300 font-bold">{injectionResult.modelUsed || 'ML Sentinel'} Classifier</span> classified telemetry from <span className="font-mono text-cyan-300 font-bold">{injectionResult.vehicleId}</span> as <strong className="text-white">{injectionResult.attackType}</strong> (Class {injectionResult.predictedClassId ?? 0}).
+                    Verification Status: <strong className="text-white">{injectionResult.verificationStatus || (injectionResult.status === 'VERIFIED NORMAL' ? 'VERIFIED' : 'MALICIOUS')}</strong> — The <span className="text-cyan-300 font-bold">{injectionResult.modelUsed || 'ML Sentinel'} Classifier</span> decoded telemetry from <span className="font-mono text-cyan-300 font-bold">{injectionResult.vehicleId}</span> as <strong className="text-white">{injectionResult.attackType}</strong> ({injectionResult.attackCategory || 'V2X'}, Class {injectionResult.predictedClassId ?? 0}).
                   </p>
                 </div>
 

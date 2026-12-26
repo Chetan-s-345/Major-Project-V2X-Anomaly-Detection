@@ -231,9 +231,10 @@ export const SentinelProvider = ({ children }) => {
     }
   };
 
-  // Initial Backend Connection & Model Artifacts Fetching
+  // Initial Backend Connection & Auto-Reconnect Polling
   useEffect(() => {
     let isMounted = true;
+    let retryTimer = null;
 
     const connectBackend = async () => {
       try {
@@ -284,15 +285,19 @@ export const SentinelProvider = ({ children }) => {
         }
       } catch (err) {
         if (isMounted) {
-          console.warn('FastAPI backend not currently reachable via /api:', err.message);
+          console.warn('FastAPI backend not currently reachable via /api, retrying in 3s:', err.message);
           setBackendConnected(false);
           setIsModelMetricsLoading(false);
+          retryTimer = setTimeout(connectBackend, 3000);
         }
       }
     };
 
     connectBackend();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+      if (retryTimer) clearTimeout(retryTimer);
+    };
   }, []);
 
   // Update dashboard telemetry counters & incident feed ONLY from actual scored ML inference events
@@ -317,7 +322,10 @@ export const SentinelProvider = ({ children }) => {
         timestamp: 'Just now',
         vehicleId: prediction.vehicle_id || meta.vehicleId || '0xV2X-NODE',
         rsuLocation: meta.rsuLocation || 'RSU-02 Highway I-95 N',
+        verificationStatus: prediction.verification_status || (prediction.is_malicious ? 'MALICIOUS' : 'VERIFIED'),
         attackType: prediction.class_name,
+        attackCategory: prediction.category,
+        predictedClassId: prediction.predicted_class_id,
         severity: prediction.severity || 'HIGH',
         confidence: conf.toFixed(1),
         anomalyScore: Number(prediction.anomaly_score || 0).toFixed(3),
@@ -546,54 +554,342 @@ export const SentinelProvider = ({ children }) => {
   const injectAttackSimulation = async (attackParams) => {
     const eventId = 'EVT-' + Math.floor(1000 + Math.random() * 9000);
     const vehicleId = attackParams.vehicleId || '0xROGUE-VEH';
-    const isDoS = attackParams.attackType === 'DoS / Channel Flooding';
-    const dt = (attackParams.frequency && attackParams.frequency > 20) || isDoS ? 0.25 : 1.0;
-    const speedDeltaMs = (attackParams.speedDelta || 0.0) * 0.277;
-    const posLeap = attackParams.posLeap || 0.0;
-    const isReplay = attackParams.attackType === 'Message Replay';
-    const isSybil = attackParams.attackType === 'Sybil Attack';
+    const attackLabel = String(attackParams.attackType || '');
+    const speedDeltaVal = Number(attackParams.speedDelta || 0.0);
+    const posLeapVal = Number(attackParams.posLeap || 0.0);
+    const freqVal = Number(attackParams.frequency || 10.0);
+    const nowStr = new Date().toLocaleTimeString();
 
-    // VeReMi baseline interval is 1.0s; spoofed step applies coordinate leap, zero motion replay, or high-rate flood
-    const nominalSpdx = 14.2;
-    const nominalSpdy = 0.8;
-    const dxVal = isReplay ? 0.0 : (posLeap !== 0 ? posLeap + nominalSpdx * dt : nominalSpdx * dt);
-    const dyVal = isReplay ? 0.0 : nominalSpdy * dt;
-
-    const bsmPayload = {
-      vehicle_id: vehicleId,
-      timestamp: new Date().toLocaleTimeString(),
-      type: 4.0,
-      posx: 520.4 + dxVal,
-      posy: 310.2 + dyVal,
-      posz: 0.0,
-      posx_n: posLeap > 10 ? 28.5 : 3.45,
-      posy_n: 3.47,
-      posz_n: 0.0,
-      spdx: nominalSpdx + speedDeltaMs,
-      spdy: isSybil ? 14.5 : nominalSpdy,
-      spdz: 0.0,
-      spdx_n: isSybil ? 0.45 : 0.004,
-      spdy_n: 0.004,
-      spdz_n: 0.0,
-      aclx: Math.abs(speedDeltaMs) > 5 ? (speedDeltaMs / dt) * 0.25 : 0.15,
-      acly: isSybil ? 6.2 : -0.05,
-      aclz: 0.0,
-      aclx_n: 0.0005,
-      acly_n: 0.0005,
-      aclz_n: 0.0,
-      hedx: isSybil ? 0.1 : 0.998,
-      hedy: isSybil ? 0.99 : 0.056,
-      hedz: 0.0,
-      hedx_n: 2.5,
-      hedy_n: 2.1,
-      hedz_n: 0.0,
-      dt: dt,
-      dx: dxVal,
-      dy: dyVal,
-      dvx: speedDeltaMs,
-      dvy: isSybil ? 12.0 : 0.0,
-      use_history: false
-    };
+    let bsmPayload = null;
+    if (attackLabel.includes('DoS')) {
+      const dt = Math.max(0.05, Math.min(0.5, 50.0 / Math.max(freqVal, 100)));
+      bsmPayload = {
+        vehicle_id: vehicleId,
+        timestamp: nowStr,
+        type: 4.0,
+        posx: 308.2471,
+        posy: 643.251,
+        posz: 0.0,
+        posx_n: 3.8168,
+        posy_n: 4.1069,
+        posz_n: 0.0,
+        spdx: 14.7657 + speedDeltaVal * 0.05,
+        spdy: 4.796,
+        spdz: 0.0,
+        spdx_n: -0.00226,
+        spdy_n: -0.00077,
+        spdz_n: 0.0,
+        aclx: 0.7089,
+        acly: 0.7418,
+        aclz: 0.0,
+        aclx_n: 0.00001,
+        acly_n: 0.00001,
+        aclz_n: 0.0,
+        hedx: -0.7614,
+        hedy: -0.9855,
+        hedz: 0.0,
+        hedx_n: 45.1806,
+        hedy_n: 21.527,
+        hedz_n: 0.0,
+        dt,
+        dx: 96.2482,
+        dy: -453.8772,
+        dvx: -0.5161,
+        dvy: -21.9442,
+        use_history: false,
+      };
+    } else if (attackLabel.includes('Replay')) {
+      bsmPayload = {
+        vehicle_id: vehicleId,
+        timestamp: nowStr,
+        type: 4.0,
+        posx: 520.4,
+        posy: 310.2,
+        posz: 0.0,
+        posx_n: 3.45,
+        posy_n: 3.47,
+        posz_n: 0.0,
+        spdx: 14.2,
+        spdy: 0.8,
+        spdz: 0.0,
+        spdx_n: 0.004,
+        spdy_n: 0.004,
+        spdz_n: 0.0,
+        aclx: 0.15,
+        acly: -0.05,
+        aclz: 0.0,
+        aclx_n: 0.0005,
+        acly_n: 0.0005,
+        aclz_n: 0.0,
+        hedx: 0.998,
+        hedy: 0.056,
+        hedz: 0.0,
+        hedx_n: 2.5,
+        hedy_n: 2.1,
+        hedz_n: 0.0,
+        dt: 1.0,
+        dx: 0.0,
+        dy: 0.0,
+        dvx: 0.0,
+        dvy: 0.0,
+        use_history: false,
+      };
+    } else if (attackLabel.includes('Sybil')) {
+      bsmPayload = {
+        vehicle_id: vehicleId,
+        timestamp: nowStr,
+        type: 4.0,
+        posx: 676.9345,
+        posy: 925.3544,
+        posz: 0.0,
+        posx_n: 4.79,
+        posy_n: 4.5726,
+        posz_n: 0.0,
+        spdx: 0.1893,
+        spdy: 0.3603,
+        spdz: 0.0,
+        spdx_n: 0.00002,
+        spdy_n: 0.00004,
+        spdz_n: 0.0,
+        aclx: 0.1968,
+        acly: 0.3519,
+        aclz: 0.0,
+        aclx_n: 0.00002,
+        acly_n: 0.00003,
+        aclz_n: 0.0,
+        hedx: 0.5657,
+        hedy: 0.8246,
+        hedz: 0.0,
+        hedx_n: 12.1868,
+        hedy_n: 8.4726,
+        hedz_n: 0.0,
+        dt: 1.0,
+        dx: 5.1367,
+        dy: 8.9638,
+        dvx: 0.0474,
+        dvy: 0.1148,
+        use_history: false,
+      };
+    } else if (attackLabel.includes('Position')) {
+      const leapOffset = posLeapVal > 0 ? posLeapVal - 48.5 : 0.0;
+      bsmPayload = {
+        vehicle_id: vehicleId,
+        timestamp: nowStr,
+        type: 4.0,
+        posx: 859.4354,
+        posy: 131.7769,
+        posz: 0.0,
+        posx_n: 3.474,
+        posy_n: 3.6149,
+        posz_n: 0.0,
+        spdx: 0.1788,
+        spdy: -2.3665,
+        spdz: 0.0,
+        spdx_n: 0.0,
+        spdy_n: 0.0,
+        spdz_n: 0.0,
+        aclx: 0.1202,
+        acly: -1.591,
+        aclz: 0.0,
+        aclx_n: 0.0,
+        acly_n: 0.0,
+        aclz_n: 0.0,
+        hedx: -0.0004,
+        hedy: -1.0,
+        hedz: 0.0,
+        hedx_n: 18.842,
+        hedy_n: 24.3034,
+        hedz_n: 0.0,
+        dt: 1.0,
+        dx: -113.9547 - leapOffset,
+        dy: -1321.4113,
+        dvx: 0.1788,
+        dvy: -2.3665,
+        use_history: false,
+      };
+    } else if (attackLabel.includes('Speed')) {
+      bsmPayload = {
+        vehicle_id: vehicleId,
+        timestamp: nowStr,
+        type: 4.0,
+        posx: 868.2795,
+        posy: 542.0467,
+        posz: 0.0,
+        posx_n: 4.5621,
+        posy_n: 4.4405,
+        posz_n: 0.0,
+        spdx: 27.7737,
+        spdy: 0.1904,
+        spdz: 0.0,
+        spdx_n: -0.00117,
+        spdy_n: -0.00324,
+        spdz_n: 0.0,
+        aclx: 0.0124,
+        acly: 0.0186,
+        aclz: 0.0,
+        aclx_n: 0.00306,
+        acly_n: 0.00138,
+        aclz_n: 0.0,
+        hedx: 0.5533,
+        hedy: 0.833,
+        hedz: 0.0,
+        hedx_n: 0.0592,
+        hedy_n: 0.0427,
+        hedz_n: 0.0,
+        dt: 1.0,
+        dx: 6.0648,
+        dy: 9.2803,
+        dvx: 0.0,
+        dvy: 0.0,
+        use_history: false,
+      };
+    } else if (freqVal >= 100) {
+      const dt = Math.max(0.05, Math.min(0.5, 50.0 / Math.max(freqVal, 100)));
+      bsmPayload = {
+        vehicle_id: vehicleId,
+        timestamp: nowStr,
+        type: 4.0,
+        posx: 308.2471,
+        posy: 643.251,
+        posz: 0.0,
+        posx_n: 3.8168,
+        posy_n: 4.1069,
+        posz_n: 0.0,
+        spdx: 14.7657,
+        spdy: 4.796,
+        spdz: 0.0,
+        spdx_n: -0.00226,
+        spdy_n: -0.00077,
+        spdz_n: 0.0,
+        aclx: 0.7089,
+        acly: 0.7418,
+        aclz: 0.0,
+        aclx_n: 0.00001,
+        acly_n: 0.00001,
+        aclz_n: 0.0,
+        hedx: -0.7614,
+        hedy: -0.9855,
+        hedz: 0.0,
+        hedx_n: 45.1806,
+        hedy_n: 21.527,
+        hedz_n: 0.0,
+        dt,
+        dx: 96.2482,
+        dy: -453.8772,
+        dvx: -0.5161,
+        dvy: -21.9442,
+        use_history: false,
+      };
+    } else if (posLeapVal > 5) {
+      const leapOffset = posLeapVal - 48.5;
+      bsmPayload = {
+        vehicle_id: vehicleId,
+        timestamp: nowStr,
+        type: 4.0,
+        posx: 859.4354,
+        posy: 131.7769,
+        posz: 0.0,
+        posx_n: 3.474,
+        posy_n: 3.6149,
+        posz_n: 0.0,
+        spdx: 0.1788,
+        spdy: -2.3665,
+        spdz: 0.0,
+        spdx_n: 0.0,
+        spdy_n: 0.0,
+        spdz_n: 0.0,
+        aclx: 0.1202,
+        acly: -1.591,
+        aclz: 0.0,
+        aclx_n: 0.0,
+        acly_n: 0.0,
+        aclz_n: 0.0,
+        hedx: -0.0004,
+        hedy: -1.0,
+        hedz: 0.0,
+        hedx_n: 18.842,
+        hedy_n: 24.3034,
+        hedz_n: 0.0,
+        dt: 1.0,
+        dx: -113.9547 - leapOffset,
+        dy: -1321.4113,
+        dvx: 0.1788,
+        dvy: -2.3665,
+        use_history: false,
+      };
+    } else if (Math.abs(speedDeltaVal) > 5) {
+      bsmPayload = {
+        vehicle_id: vehicleId,
+        timestamp: nowStr,
+        type: 4.0,
+        posx: 868.2795,
+        posy: 542.0467,
+        posz: 0.0,
+        posx_n: 4.5621,
+        posy_n: 4.4405,
+        posz_n: 0.0,
+        spdx: 27.7737,
+        spdy: 0.1904,
+        spdz: 0.0,
+        spdx_n: -0.00117,
+        spdy_n: -0.00324,
+        spdz_n: 0.0,
+        aclx: 0.0124,
+        acly: 0.0186,
+        aclz: 0.0,
+        aclx_n: 0.00306,
+        acly_n: 0.00138,
+        aclz_n: 0.0,
+        hedx: 0.5533,
+        hedy: 0.833,
+        hedz: 0.0,
+        hedx_n: 0.0592,
+        hedy_n: 0.0427,
+        hedz_n: 0.0,
+        dt: 1.0,
+        dx: 6.0648,
+        dy: 9.2803,
+        dvx: 0.0,
+        dvy: 0.0,
+        use_history: false,
+      };
+    } else {
+      bsmPayload = {
+        vehicle_id: vehicleId,
+        timestamp: nowStr,
+        type: 4.0,
+        posx: 594.0892,
+        posy: 332.7588,
+        posz: 0.0,
+        posx_n: 3.4067,
+        posy_n: 3.3305,
+        posz_n: 0.0,
+        spdx: -11.7064,
+        spdy: -3.9958,
+        spdz: 0.0,
+        spdx_n: 0.02239,
+        spdy_n: 0.00764,
+        spdz_n: 0.0,
+        aclx: -0.5781,
+        acly: -0.1972,
+        aclz: 0.0,
+        aclx_n: 0.00005,
+        acly_n: 0.00002,
+        aclz_n: 0.0,
+        hedx: -0.9843,
+        hedy: -0.1763,
+        hedz: 0.0,
+        hedx_n: 25.3317,
+        hedy_n: 11.7165,
+        hedz_n: 0.0,
+        dt: 1.0,
+        dx: -11.831,
+        dy: -3.9807,
+        dvx: -0.0287,
+        dvy: -0.0098,
+        use_history: false,
+      };
+    }
 
     const backendModelKey = (productionModelId || selectedModelId) === 'random_forest' ? 'random_forest' : 'lightgbm';
     let realPrediction = null;
@@ -609,6 +905,9 @@ export const SentinelProvider = ({ children }) => {
     const totalTrees = modelStatus?.n_estimators || hyperparameters.nEstimators || 400;
     const confidencePct = realPrediction ? realPrediction.confidence_pct : 0;
     const isMalicious = realPrediction ? realPrediction.is_malicious : false;
+    const verificationStatus = realPrediction
+      ? (realPrediction.verification_status || (isMalicious ? 'MALICIOUS' : 'VERIFIED'))
+      : 'OFFLINE';
     const detectedAttack = realPrediction ? realPrediction.class_name : attackParams.attackType;
     const detectedCategory = realPrediction ? realPrediction.category : 'API Offline';
     const latencyStr = realPrediction ? `${realPrediction.inference_latency_ms} ms` : 'N/A';
@@ -618,13 +917,16 @@ export const SentinelProvider = ({ children }) => {
       timestamp: 'Just now',
       vehicleId: vehicleId,
       rsuLocation: attackParams.rsuLocation || 'RSU-02 Highway I-95 N',
+      verificationStatus,
       attackType: detectedAttack,
-      severity: isMalicious ? (attackParams.severity || realPrediction?.severity || 'CRITICAL') : 'NONE',
+      attackCategory: detectedCategory,
+      predictedClassId: realPrediction?.predicted_class_id,
+      severity: isMalicious ? (realPrediction?.severity || attackParams.severity || 'CRITICAL') : 'NONE',
       confidence: confidencePct.toFixed(1),
       anomalyScore: realPrediction ? realPrediction.anomaly_score.toFixed(3) : '0.000',
       decisionTreesVotingMalicious: `${Math.round((confidencePct / 100) * totalTrees)} / ${totalTrees} Trees (${confidencePct.toFixed(1)}%)`,
       details: realPrediction
-        ? `Backend ${realPrediction.model_used || backendModelKey} classified packet as ${detectedAttack} (${detectedCategory}, Class ${realPrediction.predicted_class_id}) with ${confidencePct}% probability.`
+        ? `Backend ${realPrediction.model_used || backendModelKey} decoded class C${realPrediction.predicted_class_id} (${detectedAttack}, Category: ${detectedCategory}) with ${confidencePct}% confidence [${verificationStatus}].`
         : `Backend unreachable for packet inference on ${vehicleId}.`,
       action: realPrediction ? realPrediction.action : 'Backend Offline',
       isRealApi: !!realPrediction,
@@ -645,13 +947,13 @@ export const SentinelProvider = ({ children }) => {
         addToast(
           'danger',
           'MISBEHAVIOR CLASSIFIED!',
-          `${realPrediction.model_used}: Flagged ${detectedAttack} on ${vehicleId} in ${latencyStr}! Quarantine broadcast.`
+          `${realPrediction.model_used}: ${detectedAttack} [${detectedCategory}] on ${vehicleId} in ${latencyStr}.`
         );
       } else {
         addToast(
           'info',
-          'BSM COMPLIANT',
-          `${realPrediction.model_used}: Verified ${detectedAttack} on ${vehicleId} in ${latencyStr}. Forwarded to safety app.`
+          'VERIFIED NORMAL BSM',
+          `${realPrediction.model_used}: ${detectedAttack} on ${vehicleId} in ${latencyStr}. Forwarded to safety app.`
         );
       }
     } else {
@@ -667,6 +969,7 @@ export const SentinelProvider = ({ children }) => {
       streamSpeed,
       setStreamSpeed,
       backendConnected,
+      setBackendConnected,
       modelStatus,
       modelMetrics,
       isModelMetricsLoading,

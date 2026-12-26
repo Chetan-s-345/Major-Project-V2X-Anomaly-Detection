@@ -3,36 +3,69 @@
  * Connects React UI to the FastAPI backend microservices.
  */
 
-const API_BASE_URL = (import.meta.env?.VITE_API_BASE_URL || '').replace(/\/$/, '');
+const CONFIGURED_BASE_URL = (import.meta.env?.VITE_API_BASE_URL || '').replace(/\/$/, '');
+let resolvedBaseUrl = CONFIGURED_BASE_URL;
+
+function getFallbackBackendUrl() {
+  if (typeof window === 'undefined') return 'http://127.0.0.1:8000';
+  const host = window.location.hostname || '127.0.0.1';
+  return `http://${host}:8000`;
+}
 
 /**
- * Helper for fetch with timeout and JSON error handling
+ * Helper for fetch with timeout, automatic non-proxy fallback, and JSON error handling
  */
 async function fetchWithTimeout(endpoint, options = {}, timeoutMs = 8000) {
-  const controller = new AbortController();
-  const id = setTimeout(() => controller.abort(), timeoutMs);
-
-  try {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-      ...options,
-      signal: controller.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        ...(options.headers || {})
-      }
-    });
-    clearTimeout(id);
-
-    if (!response.ok) {
-      const errBody = await response.json().catch(() => ({}));
-      throw new Error(errBody.detail || `HTTP Error ${response.status}: ${response.statusText}`);
+  const attemptFetch = async (baseUrl) => {
+    const controller = new AbortController();
+    const id = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(`${baseUrl}${endpoint}`, {
+        ...options,
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        }
+      });
+      clearTimeout(id);
+      return response;
+    } catch (err) {
+      clearTimeout(id);
+      throw err;
     }
+  };
 
-    return await response.json();
+  let response;
+  try {
+    response = await attemptFetch(resolvedBaseUrl);
+    // If served via static server without Vite /api proxy, fall back cleanly to :8000
+    if (response.status === 404 && resolvedBaseUrl === '' && endpoint.startsWith('/api/')) {
+      const fallbackUrl = getFallbackBackendUrl();
+      const fallbackRes = await attemptFetch(fallbackUrl);
+      if (fallbackRes.ok) {
+        resolvedBaseUrl = fallbackUrl;
+        response = fallbackRes;
+      }
+    }
   } catch (err) {
-    clearTimeout(id);
-    throw err;
+    if (resolvedBaseUrl === '' && endpoint.startsWith('/api/') && err?.name !== 'AbortError') {
+      const fallbackUrl = getFallbackBackendUrl();
+      response = await attemptFetch(fallbackUrl);
+      if (response.ok) {
+        resolvedBaseUrl = fallbackUrl;
+      }
+    } else {
+      throw err;
+    }
   }
+
+  if (!response.ok) {
+    const errBody = await response.json().catch(() => ({}));
+    throw new Error(errBody.detail || `HTTP Error ${response.status}: ${response.statusText}`);
+  }
+
+  return await response.json();
 }
 
 export const apiService = {

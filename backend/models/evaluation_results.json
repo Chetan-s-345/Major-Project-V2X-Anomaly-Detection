@@ -129,13 +129,13 @@
     "auc_roc": 0.9837,
     "baseline_accuracy": 80.76,
     "initial_rf_accuracy": 55.07,
-    "accuracy_improvement_vs_80_76": 14.2,
-    "accuracy_improvement_vs_55_07": 39.89
+    "accuracy_improvement_vs_80_76": 15.43,
+    "accuracy_improvement_vs_55_07": 41.12
   },
   "timing": {
-    "training_time_seconds": 199.49,
-    "testing_time_seconds": 31.57,
-    "per_sample_latency_ms": 0.3119
+    "training_time_seconds": 243.37,
+    "testing_time_seconds": 34.79,
+    "per_sample_latency_ms": 0.3436
   },
   "roc_curve": [
     {
@@ -207,62 +207,82 @@
     {
       "epoch": 4,
       "trees": 10,
-      "oobError": 0.0397,
-      "trainLoss": 0.0023,
-      "valLoss": 0.0397,
-      "trainAcc": 99.77,
-      "valAcc": 96.03,
-      "f1": 95.93
+      "oobError": 0.0388,
+      "trainLoss": 0.0195,
+      "valLoss": 0.0388,
+      "trainAcc": 98.05,
+      "valAcc": 96.12,
+      "f1": 96.07
     },
     {
       "epoch": 8,
       "trees": 25,
-      "oobError": 0.037,
-      "trainLoss": 0.0009,
-      "valLoss": 0.037,
-      "trainAcc": 99.91,
-      "valAcc": 96.3,
-      "f1": 96.15
+      "oobError": 0.0307,
+      "trainLoss": 0.0092,
+      "valLoss": 0.0307,
+      "trainAcc": 99.08,
+      "valAcc": 96.93,
+      "f1": 96.93
     },
     {
       "epoch": 12,
       "trees": 50,
-      "oobError": 0.0354,
-      "trainLoss": 0.0005,
-      "valLoss": 0.0354,
-      "trainAcc": 99.95,
-      "valAcc": 96.46,
-      "f1": 96.27
+      "oobError": 0.0307,
+      "trainLoss": 0.0025,
+      "valLoss": 0.0307,
+      "trainAcc": 99.75,
+      "valAcc": 96.93,
+      "f1": 96.99
     },
     {
       "epoch": 16,
       "trees": 100,
-      "oobError": 0.0355,
-      "trainLoss": 0.0004,
-      "valLoss": 0.0355,
-      "trainAcc": 99.96,
-      "valAcc": 96.45,
-      "f1": 96.28
+      "oobError": 0.0282,
+      "trainLoss": 0.0001,
+      "valLoss": 0.0282,
+      "trainAcc": 99.99,
+      "valAcc": 97.18,
+      "f1": 97.19
     },
     {
       "epoch": 20,
       "trees": 150,
-      "oobError": 0.0354,
-      "trainLoss": 0.0003,
-      "valLoss": 0.0354,
-      "trainAcc": 99.97,
-      "valAcc": 96.46,
-      "f1": 96.28
+      "oobError": 0.0285,
+      "trainLoss": 0.0001,
+      "valLoss": 0.0285,
+      "trainAcc": 99.99,
+      "valAcc": 97.15,
+      "f1": 97.17
     },
     {
       "epoch": 24,
       "trees": 200,
-      "oobError": 0.0349,
-      "trainLoss": 0.0003,
-      "valLoss": 0.0349,
-      "trainAcc": 99.97,
-      "valAcc": 96.51,
-      "f1": 96.33
+      "oobError": 0.0277,
+      "trainLoss": 0.0001,
+      "valLoss": 0.0277,
+      "trainAcc": 99.99,
+      "valAcc": 97.23,
+      "f1": 97.24
+    },
+    {
+      "epoch": 28,
+      "trees": 300,
+      "oobError": 0.0275,
+      "trainLoss": 0.0001,
+      "valLoss": 0.0275,
+      "trainAcc": 99.99,
+      "valAcc": 97.25,
+      "f1": 97.25
+    },
+    {
+      "epoch": 32,
+      "trees": 400,
+      "oobError": 0.0266,
+      "trainLoss": 0.0,
+      "valLoss": 0.0266,
+      "trainAcc": 100.0,
+      "valAcc": 97.34,
+      "f1": 97.32
     }
   ],
   "per_class_performance": [
@@ -276,7 +296,7 @@
     },
     {
       "class_id": 1,
-      "class_name": "Constant Position Spoofing",
+      "class_name": "Constant Position",
       "precision": 99.95,
       "recall": 99.18,
       "f1_score": 99.56,
@@ -292,7 +312,7 @@
     },
     {
       "class_id": 3,
-      "class_name": "Random Position Spoofing",
+      "class_name": "Random Position",
       "precision": 99.55,
       "recall": 98.37,
       "f1_score": 98.95,
@@ -308,7 +328,7 @@
     },
     {
       "class_id": 5,
-      "class_name": "Constant Speed Anomaly",
+      "class_name": "Constant Speed",
       "precision": 98.01,
       "recall": 99.0,
       "f1_score": 98.5,
@@ -324,7 +344,7 @@
     },
     {
       "class_id": 7,
-      "class_name": "Random Speed Anomaly",
+      "class_name": "Random Speed",
       "precision": 98.59,
       "recall": 98.99,
       "f1_score": 98.79,
@@ -340,7 +360,7 @@
     },
     {
       "class_id": 9,
-      "class_name": "Eventual Stop (Ghost Vehicle)",
+      "class_name": "Eventual Stop",
       "precision": 97.37,
       "recall": 88.25,
       "f1_score": 92.58,
@@ -348,7 +368,7 @@
     },
     {
       "class_id": 10,
-      "class_name": "Disruptive Kinematics",
+      "class_name": "Disruptive",
       "precision": 90.03,
       "recall": 85.57,
       "f1_score": 87.74,
@@ -356,7 +376,7 @@
     },
     {
       "class_id": 11,
-      "class_name": "Data Playback (Message Replay)",
+      "class_name": "Data Playback (Replay)",
       "precision": 85.72,
       "recall": 84.13,
       "f1_score": 84.92,
@@ -364,7 +384,7 @@
     },
     {
       "class_id": 12,
-      "class_name": "Delayed Stale Message",
+      "class_name": "Delayed Message (Stale)",
       "precision": 95.33,
       "recall": 55.2,
       "f1_score": 69.91,
@@ -372,7 +392,7 @@
     },
     {
       "class_id": 13,
-      "class_name": "DoS Random Channel Flooding",
+      "class_name": "DoS Random Flooding",
       "precision": 97.06,
       "recall": 99.15,
       "f1_score": 98.09,
@@ -388,7 +408,7 @@
     },
     {
       "class_id": 15,
-      "class_name": "Sybil Attack (Grid Pattern)",
+      "class_name": "Sybil Grid Pattern",
       "precision": 98.09,
       "recall": 89.72,
       "f1_score": 93.71,
@@ -396,7 +416,7 @@
     },
     {
       "class_id": 16,
-      "class_name": "Sybil Attack (Random Vehicle Footprint)",
+      "class_name": "Sybil Random Vehicle Footprint",
       "precision": 99.76,
       "recall": 92.85,
       "f1_score": 96.18,
@@ -404,7 +424,7 @@
     },
     {
       "class_id": 17,
-      "class_name": "Heading / Yaw Angle Spoofing",
+      "class_name": "Heading / Yaw Spoofing",
       "precision": 69.07,
       "recall": 63.07,
       "f1_score": 65.93,
@@ -412,7 +432,7 @@
     },
     {
       "class_id": 18,
-      "class_name": "Position Sudden Leap (Kinematic Jump)",
+      "class_name": "Position Sudden Jump",
       "precision": 94.14,
       "recall": 95.66,
       "f1_score": 94.89,
@@ -1361,9 +1381,9 @@
         "auc_roc": 0.9837
       },
       "timing": {
-        "training_time_seconds": 199.49,
-        "testing_time_seconds": 31.57,
-        "per_sample_latency_ms": 0.3119
+        "training_time_seconds": 243.37,
+        "testing_time_seconds": 34.79,
+        "per_sample_latency_ms": 0.3436
       },
       "roc_curve": [
         {
@@ -1431,6 +1451,88 @@
           "tpr": 1.0
         }
       ],
+      "training_curve": [
+        {
+          "epoch": 4,
+          "trees": 10,
+          "oobError": 0.0388,
+          "trainLoss": 0.0195,
+          "valLoss": 0.0388,
+          "trainAcc": 98.05,
+          "valAcc": 96.12,
+          "f1": 96.07
+        },
+        {
+          "epoch": 8,
+          "trees": 25,
+          "oobError": 0.0307,
+          "trainLoss": 0.0092,
+          "valLoss": 0.0307,
+          "trainAcc": 99.08,
+          "valAcc": 96.93,
+          "f1": 96.93
+        },
+        {
+          "epoch": 12,
+          "trees": 50,
+          "oobError": 0.0307,
+          "trainLoss": 0.0025,
+          "valLoss": 0.0307,
+          "trainAcc": 99.75,
+          "valAcc": 96.93,
+          "f1": 96.99
+        },
+        {
+          "epoch": 16,
+          "trees": 100,
+          "oobError": 0.0282,
+          "trainLoss": 0.0001,
+          "valLoss": 0.0282,
+          "trainAcc": 99.99,
+          "valAcc": 97.18,
+          "f1": 97.19
+        },
+        {
+          "epoch": 20,
+          "trees": 150,
+          "oobError": 0.0285,
+          "trainLoss": 0.0001,
+          "valLoss": 0.0285,
+          "trainAcc": 99.99,
+          "valAcc": 97.15,
+          "f1": 97.17
+        },
+        {
+          "epoch": 24,
+          "trees": 200,
+          "oobError": 0.0277,
+          "trainLoss": 0.0001,
+          "valLoss": 0.0277,
+          "trainAcc": 99.99,
+          "valAcc": 97.23,
+          "f1": 97.24
+        },
+        {
+          "epoch": 28,
+          "trees": 300,
+          "oobError": 0.0275,
+          "trainLoss": 0.0001,
+          "valLoss": 0.0275,
+          "trainAcc": 99.99,
+          "valAcc": 97.25,
+          "f1": 97.25
+        },
+        {
+          "epoch": 32,
+          "trees": 400,
+          "oobError": 0.0266,
+          "trainLoss": 0.0,
+          "valLoss": 0.0266,
+          "trainAcc": 100.0,
+          "valAcc": 97.34,
+          "f1": 97.32
+        }
+      ],
       "per_class_performance": [
         {
           "class_id": 0,
@@ -1442,7 +1544,7 @@
         },
         {
           "class_id": 1,
-          "class_name": "Constant Position Spoofing",
+          "class_name": "Constant Position",
           "precision": 99.95,
           "recall": 99.18,
           "f1_score": 99.56,
@@ -1458,7 +1560,7 @@
         },
         {
           "class_id": 3,
-          "class_name": "Random Position Spoofing",
+          "class_name": "Random Position",
           "precision": 99.55,
           "recall": 98.37,
           "f1_score": 98.95,
@@ -1474,7 +1576,7 @@
         },
         {
           "class_id": 5,
-          "class_name": "Constant Speed Anomaly",
+          "class_name": "Constant Speed",
           "precision": 98.01,
           "recall": 99.0,
           "f1_score": 98.5,
@@ -1490,7 +1592,7 @@
         },
         {
           "class_id": 7,
-          "class_name": "Random Speed Anomaly",
+          "class_name": "Random Speed",
           "precision": 98.59,
           "recall": 98.99,
           "f1_score": 98.79,
@@ -1506,7 +1608,7 @@
         },
         {
           "class_id": 9,
-          "class_name": "Eventual Stop (Ghost Vehicle)",
+          "class_name": "Eventual Stop",
           "precision": 97.37,
           "recall": 88.25,
           "f1_score": 92.58,
@@ -1514,7 +1616,7 @@
         },
         {
           "class_id": 10,
-          "class_name": "Disruptive Kinematics",
+          "class_name": "Disruptive",
           "precision": 90.03,
           "recall": 85.57,
           "f1_score": 87.74,
@@ -1522,7 +1624,7 @@
         },
         {
           "class_id": 11,
-          "class_name": "Data Playback (Message Replay)",
+          "class_name": "Data Playback (Replay)",
           "precision": 85.72,
           "recall": 84.13,
           "f1_score": 84.92,
@@ -1530,7 +1632,7 @@
         },
         {
           "class_id": 12,
-          "class_name": "Delayed Stale Message",
+          "class_name": "Delayed Message (Stale)",
           "precision": 95.33,
           "recall": 55.2,
           "f1_score": 69.91,
@@ -1538,7 +1640,7 @@
         },
         {
           "class_id": 13,
-          "class_name": "DoS Random Channel Flooding",
+          "class_name": "DoS Random Flooding",
           "precision": 97.06,
           "recall": 99.15,
           "f1_score": 98.09,
@@ -1554,7 +1656,7 @@
         },
         {
           "class_id": 15,
-          "class_name": "Sybil Attack (Grid Pattern)",
+          "class_name": "Sybil Grid Pattern",
           "precision": 98.09,
           "recall": 89.72,
           "f1_score": 93.71,
@@ -1562,7 +1664,7 @@
         },
         {
           "class_id": 16,
-          "class_name": "Sybil Attack (Random Vehicle Footprint)",
+          "class_name": "Sybil Random Vehicle Footprint",
           "precision": 99.76,
           "recall": 92.85,
           "f1_score": 96.18,
@@ -1570,7 +1672,7 @@
         },
         {
           "class_id": 17,
-          "class_name": "Heading / Yaw Angle Spoofing",
+          "class_name": "Heading / Yaw Spoofing",
           "precision": 69.07,
           "recall": 63.07,
           "f1_score": 65.93,
@@ -1578,7 +1680,7 @@
         },
         {
           "class_id": 18,
-          "class_name": "Position Sudden Leap (Kinematic Jump)",
+          "class_name": "Position Sudden Jump",
           "precision": 94.14,
           "recall": 95.66,
           "f1_score": 94.89,

@@ -394,28 +394,65 @@ async function main() {
     const hasSimActive = simText.includes('FASTAPI INFERENCE ACTIVE');
     console.log('  Simulation Active Badge:', hasSimActive);
 
-    // Trigger Cyber Injection
-    console.log('  Executing "Cyber Injection" against backend Random Forest...');
+    // Trigger Cyber Injection across ALL 4 preset scenarios + Message Replay
+    const simChecks = [
+      { card: 'Phantom Braking Cascade', expect: 'Constant Speed Anomaly' },
+      { card: 'Sybil Congestion Fabricator', expect: 'Sybil Attack' },
+      { card: 'GPS Position Leap', expect: 'Random Position Spoofing' },
+      { card: 'DSRC Channel 178 Flooding DoS', expect: 'DoS Disruptive Flooding' },
+    ];
+    for (const sc of simChecks) {
+      await cdp.evaluate(`(() => {
+        const cards = Array.from(document.querySelectorAll('h4'));
+        const target = cards.find(h => h.innerText.includes(${JSON.stringify(sc.card)}));
+        if (target) target.closest('div.cursor-pointer')?.click();
+      })()`);
+      await sleep(300);
+      await cdp.evaluate(`(() => {
+        const buttons = Array.from(document.querySelectorAll('button'));
+        const injectBtn = buttons.find(b => b.innerText.includes('Execute Cyber Injection'));
+        if (injectBtn) injectBtn.click();
+      })()`);
+      await sleep(1200);
+      const resText = await cdp.evaluate('document.body.innerText');
+      const ok = resText.includes('MISBEHAVIOR POSITIVELY IDENTIFIED') && resText.includes(sc.expect) && !resText.includes('VERIFIED NORMAL');
+      console.log(`  [${sc.card}] Decoded "${sc.expect}": ${ok}`);
+      if (!ok) {
+        throw new Error(`Simulation scenario "${sc.card}" did not decode expected label "${sc.expect}"`);
+      }
+    }
+
+    // Also test Message Replay option from React-controlled <select>
+    await cdp.evaluate(`(() => {
+      const sel = document.querySelector('select');
+      if (sel) {
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value')?.set;
+        if (setter) setter.call(sel, 'Message Replay');
+        else sel.value = 'Message Replay';
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    })()`);
+    await sleep(300);
     await cdp.evaluate(`(() => {
       const buttons = Array.from(document.querySelectorAll('button'));
-      const injectBtn = buttons.find(b => b.innerText.includes('Inject Rogue Telemetry') || b.innerText.includes('Execute Cyber Injection'));
+      const injectBtn = buttons.find(b => b.innerText.includes('Execute Cyber Injection'));
       if (injectBtn) injectBtn.click();
     })()`);
-    await sleep(2000); // Allow real API response
+    await sleep(1200);
 
     const postInjectText = await cdp.evaluate('document.body.innerText');
-    const isIdentified = postInjectText.includes('MISBEHAVIOR POSITIVELY IDENTIFIED');
+    const isIdentified = postInjectText.includes('MISBEHAVIOR POSITIVELY IDENTIFIED') && postInjectText.includes('Data Playback (Message Replay)');
     const hasConsensus = postInjectText.includes('RF ENSEMBLE CONSENSUS') || postInjectText.includes('Random Forest');
     const hasCandidates = postInjectText.includes('Top-3 Model Candidate Probabilities') || postInjectText.includes('Random Forest');
 
-    console.log('  Misbehavior Identified By Model:', isIdentified);
+    console.log('  [Message Replay] Decoded "Data Playback (Message Replay)":', isIdentified);
     console.log('  Ensemble Consensus & Latency Shown:', hasConsensus);
     console.log('  Model Candidate Classes Output:', hasCandidates);
 
     if (!isIdentified) {
-      throw new Error('Attack injection did not return misbehavior identification from backend model');
+      throw new Error('Attack injection did not return Message Replay misbehavior identification from backend model');
     }
-    console.log('✓ Attack Simulation verification PASSED!\n');
+    console.log('✓ Attack Simulation verification (all 5 attack categories) PASSED!\n');
 
     // -------------------------------------------------------------------------
     // TEST 4: Dataset Management Page (/dataset)
@@ -445,13 +482,20 @@ async function main() {
     // -------------------------------------------------------------------------
     console.log('[TEST 5] Verifying Real-Time Traffic Monitor & Live BSM Inference...');
     await cdp.navigate('http://localhost:3000/monitor');
-    await sleep(3000); // Allow rolling packets
+    await sleep(4500); // Allow several rolling FastAPI BSM inferences across normal & attack vehicles
 
     const monitorText = await cdp.evaluate('document.body.innerText');
     const hasMonitorActive = monitorText.includes('FASTAPI INFERENCE ACTIVE');
-    const hasPackets = monitorText.includes('BSM-') || monitorText.includes('ms');
+    const hasPackets = monitorText.includes('BSM-') && /\d+\.\d+ms/.test(monitorText);
+    const hasInferenceError = monitorText.includes('FastAPI Inference Error') || monitorText.includes('Inference Error:');
+    const hasVerifiedPackets = monitorText.includes('VERIFIED') && monitorText.includes('Genuine / Normal BSM');
     console.log('  Traffic Monitor Inference Active:', hasMonitorActive);
     console.log('  Live BSM Stream Receiving Predictions:', hasPackets);
+    console.log('  Zero FastAPI Inference Errors:', !hasInferenceError);
+    console.log('  Normal Vehicles Classified VERIFIED:', hasVerifiedPackets);
+    if (!hasMonitorActive || !hasPackets || hasInferenceError) {
+      throw new Error(`Real-Time Monitor inference check failed (active=${hasMonitorActive}, packets=${hasPackets}, err=${hasInferenceError})`);
+    }
 
     // Test Inject Rogue Node on Radar
     console.log('  Testing "Inject Rogue Node" on spatial highway radar...');
