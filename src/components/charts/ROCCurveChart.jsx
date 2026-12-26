@@ -9,9 +9,9 @@ import {
   ResponsiveContainer,
   ReferenceLine
 } from 'recharts';
-import { ROC_CURVE_DATA } from '../../data/mockV2XData';
+import { useSentinel } from '../../context/SentinelContext';
 
-const CustomTooltip = ({ active, payload }) => {
+const CustomTooltip = ({ active, payload, aucValue }) => {
   if (active && payload && payload.length) {
     const data = payload[0].payload;
     return (
@@ -28,7 +28,7 @@ const CustomTooltip = ({ active, payload }) => {
           <span className="font-bold">{(data.fpr * 100).toFixed(2)}%</span>
         </div>
         <p className="text-[10px] text-slate-400 pt-1">
-          Area Under Curve (AUC-ROC): <span className="text-emerald-400 font-bold">0.994</span>
+          Area Under Curve (AUC-ROC): <span className="text-emerald-400 font-bold">{aucValue ?? '--'}</span>
         </p>
       </div>
     );
@@ -36,12 +36,25 @@ const CustomTooltip = ({ active, payload }) => {
   return null;
 };
 
-const ROCCurveChart = ({ data = ROC_CURVE_DATA, height = 240 }) => {
+const ROCCurveChart = ({ data, height = 240 }) => {
+  const { modelMetrics, backendConnected } = useSentinel();
+  const realRoc = modelMetrics?.roc_curve && modelMetrics.roc_curve.length > 1 ? modelMetrics.roc_curve : null;
+  const chartData = data || realRoc;
+  const aucVal = modelMetrics?.metrics?.auc_roc ?? null;
+
+  if (!chartData || chartData.length === 0) {
+    return (
+      <div className="w-full flex items-center justify-center rounded-xl border border-dashed border-slate-800 bg-slate-950/50 font-mono text-xs text-slate-400" style={{ height: `${height}px` }}>
+        {backendConnected ? 'Loading actual ROC curve from FastAPI...' : 'Connect FastAPI backend to inspect binary Normal vs Attack ROC curve.'}
+      </div>
+    );
+  }
+
   return (
     <div className="w-full font-mono" style={{ height: `${height}px` }}>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart
-          data={data}
+          data={chartData}
           margin={{ top: 10, right: 15, left: -20, bottom: 0 }}
         >
           <defs>
@@ -71,7 +84,7 @@ const ROCCurveChart = ({ data = ROC_CURVE_DATA, height = 240 }) => {
             tick={{ fill: '#94A3B8', fontFamily: 'monospace' }}
             label={{ value: 'True Positive Rate (TPR)', angle: -90, position: 'insideLeft', offset: 25, fill: '#64748B', fontSize: 10 }}
           />
-          <Tooltip content={<CustomTooltip />} />
+          <Tooltip content={<CustomTooltip aucValue={aucVal} />} />
           <ReferenceLine stroke="#EF4444" strokeDasharray="3 3" segment={[{ x: 0, y: 0 }, { x: 1, y: 1 }]} />
           <Area
             type="monotone"

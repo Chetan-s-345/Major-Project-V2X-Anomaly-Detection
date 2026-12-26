@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Radio,
   Play,
@@ -26,6 +26,7 @@ import Button from '../components/common/Button';
 import Badge from '../components/common/Badge';
 import DemonstrationBanner from '../components/common/DemonstrationBanner';
 import { useSentinel } from '../context/SentinelContext';
+import apiService from '../services/api';
 
 // Simulated active vehicles on the road grid
 const INITIAL_VEHICLES = [
@@ -44,11 +45,25 @@ const RealTimeMonitor = () => {
     isLiveStreaming,
     setIsLiveStreaming,
     streamSpeed,
-    setStreamSpeed,
-    addToast
+    addToast,
+    backendConnected,
+    selectedModelId,
+    productionModelId,
+    modelStatus,
+    metrics,
+    recordLiveInference,
   } = useSentinel();
 
+  const activeModelKey = (productionModelId || selectedModelId) === 'random_forest' ? 'random_forest' : 'lightgbm';
+  const activeAlgoLabel = modelStatus?.algorithm || (activeModelKey === 'random_forest' ? 'RandomForestClassifier' : 'LGBMClassifier');
+  const activeTreesCount = modelStatus?.n_estimators || (activeModelKey === 'random_forest' ? 200 : 400);
+
   const [vehicles, setVehicles] = useState(INITIAL_VEHICLES);
+  const vehiclesRef = useRef(vehicles);
+  useEffect(() => {
+    vehiclesRef.current = vehicles;
+  }, [vehicles]);
+
   const [selectedVehicle, setSelectedVehicle] = useState(INITIAL_VEHICLES[2]); // Default to malicious one
   const [livePackets, setLivePackets] = useState([]);
   const [filterMode, setFilterMode] = useState('ALL'); // 'ALL' | 'MALICIOUS'
@@ -66,35 +81,145 @@ const RealTimeMonitor = () => {
         })
       );
 
-      // Generate a new rolling BSM packet
-      const randomVeh = vehicles[Math.floor(Math.random() * vehicles.length)];
-      const isMalicious = randomVeh.status === 'MALICIOUS';
-      const newPacket = {
-        id: 'BSM-' + Math.floor(100000 + Math.random() * 900000),
-        timestamp: new Date().toLocaleTimeString() + '.' + Math.floor(Math.random() * 900 + 100),
-        senderId: randomVeh.id,
-        speed: (randomVeh.speed + (Math.random() * 2 - 1)).toFixed(1),
-        accel: randomVeh.accel,
-        rssi: randomVeh.rssi,
-        status: randomVeh.status,
-        attack: randomVeh.attack || 'None',
-        rfConfidence: isMalicious ? '98.5%' : '99.8%',
-        latency: (3.1 + Math.random() * 1.2).toFixed(1) + 'ms'
+      // Generate a new rolling BSM packet and evaluate via real backend Random Forest
+      const currentVehicles = vehiclesRef.current;
+      if (!currentVehicles || currentVehicles.length === 0) return;
+      const randomVeh = currentVehicles[Math.floor(Math.random() * currentVehicles.length)];
+      if (!randomVeh) return;
+
+      const packetId = 'BSM-' + Math.floor(100000 + Math.random() * 900000);
+      const nowStr = new Date().toLocaleTimeString() + '.' + Math.floor(Math.random() * 900 + 100);
+
+      const emitPacket = (status, attackName, confidence, latency) => {
+        const newPacket = {
+          id: packetId,
+          timestamp: nowStr,
+          senderId: randomVeh.id,
+          speed: (randomVeh.speed + (Math.random() * 2 - 1)).toFixed(1),
+          accel: randomVeh.accel,
+          rssi: randomVeh.rssi,
+          status: status,
+          attack: attackName,
+          rfConfidence: confidence,
+          latency: latency
+        };
+        setLivePackets((prev) => [newPacket, ...prev.slice(0, 11)]);
       };
 
-      setLivePackets((prev) => [newPacket, ...prev.slice(0, 11)]);
-    }, 1200 / streamSpeed);
+      if (backendConnected) {
+        // Send actual kinematic packet with causal VeReMi 1.0s trajectory step to FastAPI endpoint
+        const isMalVeh = randomVeh.attack && randomVeh.status !== 'NORMAL';
+        const vMs = randomVeh.speed * 0.27778;
+        const headingRad = (randomVeh.heading * Math.PI) / 180;
+        const hdx = Math.cos(headingRad);
+        const hdy = Math.sin(headingRad);
+        const vx = vMs * hdx;
+        const vy = vMs * hdy;
+        const dtVal = 1.0;
+        const stepDx = isMalVeh && randomVeh.attack.includes('Position') ? 45.0 : vx * dtVal;
+        const stepDy = vy * dtVal;
+        apiService.predictBSM({
+          vehicle_id: randomVeh.id,
+          timestamp: nowStr,
+          type: 4.0,
+          posx: 258.74 + (randomVeh.x * 2.5),
+          posy: 133.91 + (randomVeh.y * 1.2),
+          posz: 0.0,
+          posx_n: isMalVeh ? 24.5 : 3.45,
+          posy_n: 3.45,
+          spdx: vx,
+          spdy: vy,
+          spdz: 0.0,
+          aclx: randomVeh.accel,
+          acly: -0.05,
+          aclz: 0.0,
+          hedx: hdx,
+          hedy: hdy,
+          hedz: 0.0,
+          dt: dtVal,
+          dx: stepDx,
+          dy: stepDy,
+          dvx: isMalVeh ? randomVeh.accel * 1.5 : randomVeh.accel,
+          dvy: -0.05,
+          use_history: false
+        }, activeModelKey)
+        .then((pred) => {
+          const isMal = pred.is_malicious;
+          const status = isMal ? 'MALICIOUS' : 'NORMAL';
+          const attack = isMal ? pred.class_name : 'None';
+          const conf = `${pred.confidence_pct.toFixed(1)}%`;
+          const lat = `${pred.inference_latency_ms.toFixed(2)}ms`;
+
+          emitPacket(status, attack, conf, lat);
+          recordLiveInference(pred, { vehicleId: randomVeh.id, rsuLocation: 'RSU-02 Highway I-95 N', logEvent: false });
+
+          // Update vehicle status with real inference
+          setVehicles((prev) =>
+            prev.map((v) =>
+              v.id === randomVeh.id
+                ? {
+                    ...v,
+                    status: v.status === 'QUARANTINED' ? 'QUARANTINED' : (isMal ? 'MALICIOUS' : 'NORMAL'),
+                    attack: attack,
+                    rfScore: Number(pred.anomaly_score ?? (pred.confidence_pct / 100)).toFixed(2),
+                    confidencePct: pred.confidence_pct,
+                  }
+                : v
+            )
+          );
+        })
+        .catch(() => {
+          emitPacket('OFFLINE', 'FastAPI Inference Error', '--', '--');
+        });
+      } else {
+        emitPacket('OFFLINE', 'Backend Disconnected (No ML Inference)', '--', '--');
+      }
+    }, 1400 / streamSpeed);
 
     return () => clearInterval(interval);
-  }, [isLiveStreaming, streamSpeed, vehicles]);
+  }, [isLiveStreaming, streamSpeed, backendConnected, activeModelKey]);
 
   const handleQuarantine = (veh) => {
     addToast('danger', 'Vehicle Quarantined', `Revoked pseudonym certificate for ${veh.id}. Misbehavior Report (MBR) broadcast to adjacent RSU nodes.`);
     setVehicles(prev => prev.map(v => v.id === veh.id ? { ...v, status: 'QUARANTINED' } : v));
   };
 
-  const handleInjectRogue = () => {
+  const handleInjectRogue = async () => {
     const rogueId = '0xROGU-' + Math.floor(1000 + Math.random() * 9000);
+    let detectedAttack = 'Ghost Vehicle Injection';
+    let rfScore = '0.99';
+
+    if (backendConnected) {
+      try {
+        const res = await apiService.predictBSM({
+          vehicle_id: rogueId,
+          type: 4.0,
+          posx: 258.74,
+          posy: 133.91,
+          posx_n: 35.0,
+          spdx: 135.2 * 0.277,
+          spdy: 0.0,
+          aclx: 18.5,
+          acly: 0.0,
+          hedx: 0.0,
+          hedy: 1.0,
+          dt: 0.1,
+          dx: 38.5,
+          dy: 0.0,
+          dvx: 24.0,
+          dvy: 0.0,
+          use_history: false
+        }, activeModelKey);
+        if (res) {
+          detectedAttack = `${res.class_name} (${res.category})`;
+          rfScore = Number(res.anomaly_score ?? (res.confidence_pct / 100)).toFixed(2);
+          recordLiveInference(res, { vehicleId: rogueId, rsuLocation: 'RSU-02 Highway I-95 N', logEvent: true });
+        }
+      } catch (e) {
+        console.warn('Real prediction error in monitor:', e);
+      }
+    }
+
     const rogueVeh = {
       id: rogueId,
       x: 10,
@@ -102,16 +227,22 @@ const RealTimeMonitor = () => {
       speed: 135.2,
       heading: 95,
       status: 'MALICIOUS',
-      attack: 'Ghost Vehicle Injection',
+      attack: detectedAttack,
       accel: 18.5,
       rssi: -52.0,
       lane: 1,
       type: 'Ghost Node',
-      rfScore: '0.99'
+      rfScore: rfScore
     };
     setVehicles(prev => [rogueVeh, ...prev]);
     setSelectedVehicle(rogueVeh);
-    addToast('danger', 'Rogue Node Injected!', `Random Forest: Ghost vehicle ${rogueId} flagged via kinematic spatial violation.`);
+    addToast(
+      backendConnected ? 'danger' : 'warning',
+      'Rogue Node Injected!',
+      backendConnected
+        ? `${activeAlgoLabel}: ${detectedAttack} on ${rogueId} flagged & logged.`
+        : `Backend offline: simulated rogue node ${rogueId} placed on grid without live ML score.`
+    );
   };
 
   const filteredVehicles = filterMode === 'MALICIOUS'
@@ -127,7 +258,9 @@ const RealTimeMonitor = () => {
             <h1 className="text-2xl lg:text-3xl font-extrabold text-white tracking-tight font-mono">
               REAL-TIME V2X TRAFFIC MONITOR
             </h1>
-            <Badge variant="LOW">5.9 GHz DSRC / C-V2X</Badge>
+            <Badge variant={backendConnected ? "SUCCESS" : "LOW"}>
+              {backendConnected ? "FASTAPI INFERENCE ACTIVE" : "5.9 GHz DSRC / C-V2X"}
+            </Badge>
           </div>
           <p className="text-sm text-slate-400 mt-1">
             Spatial kinematic radar tracking connected vehicles and evaluating real-time Random Forest misbehavior classifications.
@@ -155,10 +288,12 @@ const RealTimeMonitor = () => {
         </div>
       </div>
 
-      {/* Demonstration Banner */}
+      {/* Highway Scenario & Inference Mode Banner */}
       <DemonstrationBanner
-        title="Phase 1 Live Spatial Radar Prototype"
-        message="This radar visualizes connected vehicles along Highway I-95 corridor RSU-02, evaluating each 100ms BSM using the Random Forest Classifier. In Phase 2, this radar will bind to live WebSocket feeds streaming SAE J2735 messages from real SUMO traffic simulations and onboard units (OBUs)."
+        title={backendConnected ? `Live BSM Inference Radar (${activeAlgoLabel}, ${activeTreesCount} Trees)` : 'Radar Inference Disconnected'}
+        message={backendConnected
+          ? `Simulated highway BSM telemetry packets from Sector RSU-02 are streamed to the live FastAPI /api/model/predict endpoint (${activeAlgoLabel}) for real-time 20-class classification.`
+          : 'FastAPI backend is offline. Telemetry inference stream is halted until backend connectivity is restored.'}
       />
 
       {/* Top Metric Strip */}
@@ -180,9 +315,9 @@ const RealTimeMonitor = () => {
         </div>
 
         <div className="p-3.5 rounded-xl border border-cyber-border bg-slate-900/60 font-mono">
-          <span className="text-[10px] text-slate-400 block uppercase">RANDOM FOREST LATENCY</span>
+          <span className="text-[10px] text-slate-400 block uppercase">INFERENCE LATENCY</span>
           <span className="text-xl font-bold text-emerald-400 font-mono-numbers">
-            3.8 ms
+            {backendConnected ? `${metrics.averageLatencyMs} ms` : '3.8 ms'}
           </span>
           <span className="text-[10px] text-slate-400 block mt-0.5">Sub-10ms safety limit</span>
         </div>
@@ -208,8 +343,8 @@ const RealTimeMonitor = () => {
                 <button
                   onClick={() => setFilterMode('ALL')}
                   className={`px-2 py-0.5 rounded text-[11px] font-mono ${filterMode === 'ALL'
-                      ? 'bg-cyan-500 text-slate-950 font-bold'
-                      : 'text-slate-400 hover:text-white'
+                    ? 'bg-cyan-500 text-slate-950 font-bold'
+                    : 'text-slate-400 hover:text-white'
                     }`}
                 >
                   All ({vehicles.length})
@@ -217,8 +352,8 @@ const RealTimeMonitor = () => {
                 <button
                   onClick={() => setFilterMode('MALICIOUS')}
                   className={`px-2 py-0.5 rounded text-[11px] font-mono ${filterMode === 'MALICIOUS'
-                      ? 'bg-red-500 text-white font-bold'
-                      : 'text-slate-400 hover:text-white'
+                    ? 'bg-red-500 text-white font-bold'
+                    : 'text-slate-400 hover:text-white'
                     }`}
                 >
                   Threats Only
@@ -327,7 +462,7 @@ const RealTimeMonitor = () => {
                 </span>
               </div>
               <span className="text-cyan-400">
-                Model: Random Forest Ensemble (200 Trees)
+                Model: {modelStatus?.algorithm || 'Ensemble'} ({modelStatus?.n_estimators || 200} Trees)
               </span>
             </div>
           </Card>
@@ -364,8 +499,8 @@ const RealTimeMonitor = () => {
                       <td className="py-2 px-3">{pkt.speed} km/h</td>
                       <td className="py-2 px-3 text-slate-400">{pkt.rssi} dBm</td>
                       <td className="py-2 px-3">
-                        <Badge variant={pkt.status === 'MALICIOUS' ? 'DANGER' : 'SUCCESS'} size="xs">
-                          {pkt.status === 'MALICIOUS' ? pkt.attack : 'VERIFIED'}
+                        <Badge variant={pkt.status === 'MALICIOUS' ? 'DANGER' : pkt.status === 'OFFLINE' ? 'WARNING' : 'SUCCESS'} size="xs">
+                          {pkt.status === 'MALICIOUS' ? pkt.attack : pkt.status === 'OFFLINE' ? pkt.attack : 'VERIFIED'}
                         </Badge>
                       </td>
                       <td className="py-2 px-3 text-right text-emerald-400 font-bold text-[11px]">
@@ -474,11 +609,13 @@ const RealTimeMonitor = () => {
                       <span>MISBEHAVIOR CLASSIFICATION: {selectedVehicle.attack}</span>
                     </div>
                     <p className="text-xs text-slate-300 leading-relaxed font-sans">
-                      Random Forest Ensemble flagged kinematic plausibility violation. Instantaneous deceleration exceeds theoretical tire adhesion limit on asphalt.
+                      {activeAlgoLabel} flagged a kinematic plausibility violation from the vehicle's live 79-feature BSM trajectory vector.
                     </p>
                     <div className="pt-2 border-t border-red-500/30 flex items-center justify-between text-[10px]">
-                      <span className="text-slate-400">Random Forest Consensus:</span>
-                      <span className="text-red-400 font-bold">198 / 200 Trees (99.0%)</span>
+                      <span className="text-slate-400">{activeAlgoLabel} ({activeTreesCount} Trees):</span>
+                      <span className="text-red-400 font-bold">
+                        {selectedVehicle.confidencePct ? `${Number(selectedVehicle.confidencePct).toFixed(1)}% Confidence` : `Anomaly ${selectedVehicle.rfScore || '0.94'}`}
+                      </span>
                     </div>
                   </div>
                 ) : (
@@ -488,7 +625,7 @@ const RealTimeMonitor = () => {
                       <span>KINEMATIC PLAUSIBILITY VERIFIED</span>
                     </div>
                     <p className="text-xs text-slate-400 font-sans">
-                      Random Forest trees classify telemetry as Normal BSM with 99.8% consensus.
+                      {activeAlgoLabel} classifies telemetry as Normal BSM ({selectedVehicle.confidencePct ? `${Number(selectedVehicle.confidencePct).toFixed(1)}%` : 'verified'}).
                     </p>
                   </div>
                 )}

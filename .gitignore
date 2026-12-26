@@ -1,5 +1,40 @@
+# Node / Frontend dependencies & build output
 node_modules/
 dist/
+.vite/
+
+# Environment variables & secrets
 .env
 .env.*
 !.env.example
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.pytest_cache/
+*.egg-info/
+
+# IDE & temporary workspace files
+.qodo/
+.vscode/
+.idea/
+*.log
+*.tmp
+
+# Uploaded CSV traces & raw compressed archives
+backend/uploads/
+*.zip
+*.tar
+*.tar.gz
+
+# Local backup folders & >100 MB Random Forest checkpoint (exceeds GitHub 100 MB limit;
+# keep locally on disk and regenerate with `python backend/train_dual_models.py` or upload via Git LFS)
+backend/models_backup_v1/
+backend/models_backup_v2/
+backend/models/random_forest_v2x_model.joblib
+backend/models/random_forest_scaler.joblib
+backend/models/.*.tmp

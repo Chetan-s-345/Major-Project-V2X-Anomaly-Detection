@@ -1,106 +1,205 @@
-# V2X SENTINEL
-## AI-Powered V2X Communication Misbehavior Detection System Using Machine Learning
+# V2X SENTINEL — Machine Learning-Based Misbehavior Detection for Connected Autonomous Vehicles
 
-[![Review Date](https://img.shields.io/badge/College%20Review-November%2014%2C%202026-00F0FF?style=for-the-badge)](https://github.com)
-[![Primary Algorithm](https://img.shields.io/badge/Primary%20Algorithm-Random%20Forest%20Classifier-10B981?style=for-the-badge)](https://github.com)
-[![Target Dataset](https://img.shields.io/badge/Benchmark-VeReMi%20Extension%20Dataset-8B5CF6?style=for-the-badge)](https://github.com)
-[![Protocol](https://img.shields.io/badge/Protocol-SAE%20J2735%20BSM%20%2F%20C--V2X%20PC5-38BDF8?style=for-the-badge)](https://github.com)
-
----
-
-## 📌 Project Overview
-**V2X SENTINEL** is a Machine Learning-based vehicular cybersecurity monitoring and misbehavior detection system for Connected Autonomous Vehicles (CAVs) communicating over **5.9 GHz DSRC (IEEE 802.11p)** and **5G C-V2X (PC5 direct mode)**.
-
-While vehicular ad-hoc networks rely on PKI cryptography for basic message authentication, cryptographic keys do not guarantee honest or calibrated sensor telemetry. Malicious or compromised nodes can inject forged emergency braking, spoof GPS positions, or coordinate high-density Sybil congestion attacks.
-
-**V2X SENTINEL** adopts the **Random Forest Classifier (Ensemble Bagging)** as its planned primary machine learning algorithm. Random Forest was selected because:
-1. **Edge Computational Efficiency:** Delivers **3.8 ms** inference latency on edge Roadside Units (RSUs), meeting the critical sub-10ms collision avoidance deadline.
-2. **Tabular Kinematic Robustness:** Outperforms deep neural networks on structured SAE J2735 tabular features without requiring heavy GPU hardware.
-3. **GNSS Noise Tolerance:** Bootstrap aggregation averages out GPS jitter and transient sensor drift.
-4. **Functional Safety Interpretability:** Transparent Gini Impurity reduction and decision-tree traceability comply with automotive functional safety standards (ISO 26262).
+[![BTech Major Project](https://img.shields.io/badge/BTech%20Major%20Project-CSE-00F0FF?style=for-the-badge)](https://github.com/P-77cloud/Major-Project-V2X-Anomaly-Detection)
+[![Active Models](https://img.shields.io/badge/ML%20Engines-LightGBM%20%26%20Random%20Forest-10B981?style=for-the-badge)](https://github.com/P-77cloud/Major-Project-V2X-Anomaly-Detection)
+[![Test Accuracy](https://img.shields.io/badge/Unseen--Sender%20Accuracy-96.19%25-38BDF8?style=for-the-badge)](backend/models/evaluation_results.json)
+[![Dataset](https://img.shields.io/badge/Dataset-VeReMi%20Extension%20(20%20Classes)-8B5CF6?style=for-the-badge)](backend/app/config.py)
+[![Stack](https://img.shields.io/badge/Stack-React%2018%20%2B%20FastAPI-F59E0B?style=for-the-badge)](backend/app/main.py)
 
 ---
 
-## 🎯 November 14 College Review Milestone (Phase 1)
-> **Phase 1 Implementation Scope:**  
-> For the first project evaluation on **November 14, 2026**, this repository delivers an interactive, commercial-grade Security Operations Center (SOC) frontend. All seven pages are fully developed with clearly labelled demonstration telemetry based on the **VeReMi Extension Dataset**.
->
-> Actual Python/Scikit-Learn model training, FastAPI async microservices, and full-scale database ingestion with your VeReMi Extension dataset will be implemented in **Phase 2** following review approval.
+## Project Overview
+
+**V2X SENTINEL** is an end-to-end Machine Learning-powered Vehicular Security Operations Center (SOC) and Misbehavior Detection System (MDS) for Connected Autonomous Vehicles (CAVs) communicating over **5.9 GHz DSRC (IEEE 802.11p)** and **5G C-V2X (PC5)** using **SAE J2735 Basic Safety Messages (BSM)**.
+
+The repository combines:
+- A **React + Vite + Tailwind CSS + Recharts** dark cybersecurity SOC dashboard with 7 interactive operational modules.
+- A **FastAPI** production inference, dataset inspection, and background model training microservice (`backend/`).
+- A **79-feature strictly causal kinematic and trajectory engineering pipeline** trained and evaluated with strict **sender-grouped (`GroupShuffleSplit`) zero-leakage validation** across all **20 VeReMi Extension classes** (`C0`–`C19`).
 
 ---
 
-## 🚀 The Seven Interactive Modules
+## Problem Statement
 
-1. **Main SOC Overview Dashboard (`/`)**
-   - Central metrics: Total V2X Messages (1,482,920+), Normal (93.7%), Anomalous (6.3%), Detection Rate (98.64%), and Sub-4ms Edge Latency.
-   - Normal vs. Anomalous traffic activity area chart.
-   - VeReMi Attack Category proportional donut chart.
-   - Real-time incident feed with Random Forest consensus scores and Telemetry Inspection Modal.
-   - 48-node RSU Sentinel cluster status.
+Modern V2X networks rely on Public Key Infrastructure (PKI) certificates (e.g., SCMS) to verify sender authenticity. However, valid cryptographic signatures cannot prevent **insider attacks** or compromised On-Board Units (OBUs) from transmitting physically impossible or deceptive telemetry—such as **GPS position teleportation**, **phantom emergency braking**, **message replay**, **channel flooding DoS**, or **multi-pseudonym Sybil clusters**.
 
-2. **Dataset Management & Ingestion (`/dataset`)**
-   - Drag-and-drop CSV uploader with simulated validation progress bar.
-   - **VeReMi Extension Dataset** featured as primary benchmark (184.5k records, 14 kinematic features).
-   - Instant presets for VeReMi Base, USDOT Pilot, and SUMO Urban C-V2X.
-   - Paginated telemetry preview table with search and filtering.
-   - Column schema audit and missing-value completeness metrics.
+Static rule-based checks struggle against subtle offset drift and realistic GNSS sensor noise, whereas deep sequential models often introduce high inference latency on resource-constrained Roadside Units (RSUs). **V2X SENTINEL** solves this by extracting causal multi-frame physical consistency residuals and serving **LightGBM** and **Random Forest** multi-class classifiers via FastAPI.
 
-3. **Machine Learning Model Training & Evaluation (`/training`)**
-   - **Random Forest Ensemble** spotlighted as the Primary Planned Model (200 Trees, Gini Impurity, Max Depth 16).
-   - Interactive hyperparameter controls: Estimator count, Tree depth, Gini vs. Entropy, Max features, Anomaly threshold.
-   - Animated training simulation: Real-time tree construction progression (1 to 200 trees) and Out-of-Bag (OOB) error convergence curve.
-   - **Interactive Decision Tree Visualizer:** Step through tree splitting logic on kinematic thresholds (`Pos_Plausibility_Delta`, `Instant_Accel`, `RSSI_Mismatch`).
-   - Comprehensive model evaluation: 2x2 Confusion Matrix, Per-Class Classification Report, ROC Curve ($0.994\text{ AUC}$), and Gini Feature Importance Ranking.
+---
 
+## Key Features
+
+1. **Main SOC Dashboard (`/`)**
+   - Live FastAPI backend connectivity badge, synced active production model & evaluation KPIs, VeReMi Extension traffic activity trends, attack category distribution, RSU cluster view, and incident forensic modal.
+2. **Dataset Management & Chunked CSV Ingestion (`/dataset`)**
+   - Memory-safe chunked inspection across multi-gigabyte CSV telemetry (`3,194,808` VeReMi Extension records), missing-value schema auditing, paginated preview search/filtering, and CSV file upload (`POST /api/dataset/upload`, capped at `100 MB`).
+3. **Model Training & Evaluation Studio (`/training`)**
+   - Compares the two live backend classifiers (**LightGBM Gradient Boosted Forest** and **Random Forest Classifier**) using actual unseen-vehicle holdout metrics, one-click production engine switching (`POST /api/model/select`), background Python training pipeline (`POST /api/model/train`), `79`-feature schema inspector, interactive `20x20` + binary confusion matrix, 20-class report, feature importance, ROC curve, and convergence checkpoints.
 4. **Real-Time V2X Traffic Monitor (`/monitor`)**
-   - 500m radius highway radar screen with continuous radar sweep.
-   - Real-time vehicle nodes color-coded by Random Forest classification status.
-   - Live 100ms BSM packet stream with pause/resume and speed controls.
-   - Vehicle Telemetry Inspector with kinematic bounds checking and one-click Pseudonym Quarantine.
-   - "Inject Rogue Node" button to test real-time radar alert.
-
+   - Spatial highway radar streaming simulated vehicle BSM packets directly to FastAPI `/api/model/predict`, highlighting flagged misbehaviors, inference latency, telemetry plausibility checks, rogue node injection, and pseudonym quarantine actions.
 5. **Threat & Misbehavior Analytics (`/threats`)**
-   - Deep inspection across 5 primary attack vectors: **Position Spoofing**, **Speed Anomaly**, **Sybil Attack**, **Message Replay**, and **DoS Flooding**.
-   - Incident forensic table with severity filters.
-   - Random Forest voting consensus breakdown ($198 / 200\text{ trees}$).
-   - Feature attribution metrics ($\Delta d +38.2\%$, $\Delta a +26.4\%$, $\text{RSSI} +18.1\%$).
-   - Operator actions: Broadcast Misbehavior Report (MBR) and SCMS certificate revocation.
-
-6. **Attack Simulation & Scenario Sandbox (`/simulation`)**
-   - 4 pre-configured adversarial scenarios from VeReMi Extension.
-   - Custom sliders for speed delta ($\Delta v$), spatial jump ($\Delta x$), and broadcast frequency.
-   - Real-time execution testing returning immediate Random Forest consensus verdict ($99.2\%$) within $3.4\text{ ms}$.
-
-7. **System Architecture & Review Documentation (`/architecture`)**
-   - 4-Tier technical architecture: RF & Physical $\rightarrow$ Ingestion & Filtering $\rightarrow$ Random Forest Core $\rightarrow$ Cooperative Defense.
-   - Detailed justification table: *Why Random Forest over Deep Neural Networks for edge V2X*.
-   - Completed Phase 1 vs. Planned Phase 2 roadmap.
-   - College review committee checklist and Q&A defense prep.
+   - Searchable incident forensics table with severity filters, dynamic 20-class taxonomy breakdown, feature attribution inspector, SCMS revocation controls, and downloadable JSON incident logs.
+6. **Adversarial Attack Simulation Sandbox (`/simulation`)**
+   - Interactive presets and custom parameter sliders for **Position Spoofing**, **Speed Anomaly**, **Sybil Attack**, **Message Replay**, and **DoS Channel Flooding**, returning real FastAPI predictions and top-3 candidate class probabilities.
+7. **System Architecture Hub (`/architecture`)**
+   - 4-tier technical blueprint spanning physical RF ingestion, kinematic plausibility filtering, dual-ML inference, and cooperative SCMS revocation.
 
 ---
 
-## 🛠️ Technology Stack
-- **Frontend Core:** React 18 & Vite 6
-- **Styling:** Tailwind CSS 3 (Dark Navy `#070B14`, Cyan `#00F0FF`, Electric Blue `#38BDF8`)
-- **Data Visualizations:** Recharts (Area charts, Donut charts, Line convergence curves, ROC curves, Horizontal bars)
-- **Icons:** Lucide React
-- **Routing:** React Router v6
+## System Architecture
 
----
-
-## 💻 Running the Application Locally
-
-```powershell
-# In c:\Users\ugcet\V2X-SENTINEL:
-npm run dev
+```text
++-----------------------------------------------------------------------------+
+|  React 18 SOC Frontend (Vite :3000 -> /api proxy -> FastAPI :8000)          |
+|  Dashboard | Dataset | Model Training | Live Radar | Threats | Simulation   |
++--------------------------------------+--------------------------------------+
+                                       | REST / JSON
+                                       v
++-----------------------------------------------------------------------------+
+|  FastAPI Backend (backend/app/main.py)                                      |
+|  +- /api/health             -> Runtime health & dataset registry            |
+|  +- /api/dataset/*          -> Chunked Pandas CSV inspection & upload       |
+|  +- /api/model/status|select-> Dual-model RAM registry & live switching     |
+|  +- /api/model/train*       -> Background GroupShuffleSplit pipeline        |
+|  +- /api/model/predict*     -> Single & vectorized batch inference          |
++--------------------------------------+--------------------------------------+
+                                       |
+                                       v
++-----------------------------------------------------------------------------+
+|  79-Feature Causal Feature Pipeline & Preloaded Artifacts (backend/models/) |
+|  extract_features_from_dict() / engineer_features_df() -> StandardScaler    |
+|  -> LightGBM (400 trees, 96.19% Acc) / Random Forest (200 trees, 94.96% Acc)|
++-----------------------------------------------------------------------------+
 ```
 
-Open your browser to:
-**`http://localhost:3000`**
+---
 
-To verify the production build:
+## Technologies Used
+
+- **Frontend:** React 18, Vite 6, Tailwind CSS 3, Recharts, Lucide React, React Router v6
+- **Backend API:** Python 3.10+, FastAPI, Uvicorn, Pydantic v2, HTTPX
+- **Machine Learning & Data Processing:** LightGBM, Scikit-Learn, Pandas, NumPy, Joblib
+- **Verification & E2E Testing:** FastAPI `TestClient`, `httpx.AsyncClient`, Headless Chrome DevTools Protocol (`test_e2e_browser.js`)
+
+---
+
+## VeReMi Extension Dataset
+
+Evaluated on the **VeReMi Extension** misbehavior benchmark (`mixalldata_clean.csv`):
+- **Full Dataset Size:** `3,194,808` BSM records across `30` raw columns (`~1.13 GB`, `0` missing values).
+- **Distribution:** `1,900,539` Normal BSMs (`59.49%`) and `1,294,269` Misbehavior BSMs (`40.51%`) across **20 Classes (`C0`–`C19`)**:
+  - `C0`: Genuine / Normal BSM
+  - `C1`–`C4`, `C18`: Position Spoofing / Offset / Sudden Leap attacks
+  - `C5`–`C8`: Speed Anomaly / Offset attacks
+  - `C9`, `C10`, `C19`: Eventual Stop, Disruptive Kinematics, Acceleration Outliers
+  - `C11`–`C12`: Data Playback (Message Replay) & Delayed Stale Messages
+  - `C13`–`C14`: DoS Random & Disruptive Channel Flooding
+  - `C15`–`C16`: Sybil Grid & Random Vehicle Footprint attacks
+  - `C17`: Heading / Yaw Angle Spoofing
+- **Included Repository Smoke Sample:** [dataset/veremi_sample_v2x_bsm.csv](dataset/veremi_sample_v2x_bsm.csv) (`25` sample rows for immediate API smoke testing without requiring the full `1.13 GB` file).
+
+---
+
+## Machine Learning Pipeline: Random Forest & LightGBM
+
+To prevent vehicle-identity memorization or future-target data leakage, `backend/app/services/feature_engineering.py` computes **79 strictly causal features** using only present and past frames per `senderPseudo`:
+- Raw kinematics & noise channels (`posx..hedz_n`), speed/acceleration magnitudes, heading-velocity alignment (`hed_spd_cos`, `angle_diff`), tangential/normal acceleration, curvature & energy proxies, Sybil grid modulus/sine hashes, trailing delta residuals (`pos_pred_err`, `pos_trap_err`, `spd_pred_err`), jerk/yaw rates, duplicate/replay proximity (`replay_min_dist`), and rolling 5-packet variances.
+- **Zero-Leakage Splitting:** `GroupShuffleSplit` on `sender` (`413,669` train packets across `3,154` senders vs. `101,245` untouched holdout test packets across `789` unseen senders, verified `0` sender overlap) plus 3-Fold `GroupKFold` CV (`93.86% ± 0.24%` mean accuracy).
+
+### Verified Holdout Test Results (`101,245` Unseen-Sender Packets)
+
+| Model | Trees | Test Accuracy | Weighted F1 | Macro F1 | Binary AUC-ROC | Batch Latency |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **LightGBM (`LGBMClassifier`)** *(Production Default)* | 400 | **96.19%** | **95.99%** | **90.01%** | **0.9837** | 0.3119 ms/pkt |
+| **Random Forest (`RandomForestClassifier`)** | 200 | **94.96%** | **94.39%** | **86.76%** | **0.9709** | — |
+
+> **Note on Random Forest Binary Checkpoint (`> 100 MB` GitHub Limit):**  
+> Because `backend/models/random_forest_v2x_model.joblib` is **`157.45 MB`**, it exceeds GitHub's standard `100 MB` file limit and is excluded via `.gitignore`. The repository includes `lightgbm_v2x_model.joblib` (`34.46 MB`), `scaler.joblib`, `evaluation_results.json`, `final_audit_results.json`, `feature_names.json`, and `class_mapping.json` so the backend runs immediately on clone. To regenerate the Random Forest checkpoint locally against your copy of `mixalldata_clean.csv`, run `python backend/train_dual_models.py`, or track it via Git LFS / GitHub Releases.
+
+---
+
+## Installation & Setup
+
+### Prerequisites
+- **Node.js** 18+ and **npm**
+- **Python** 3.10+ and **pip**
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/P-77cloud/Major-Project-V2X-Anomaly-Detection.git
+cd Major-Project-V2X-Anomaly-Detection
+```
+
+### 2. Install Frontend Dependencies
+```bash
+npm install
+```
+
+### 3. Install Backend Dependencies
+```bash
+pip install -r backend/requirements.txt
+```
+
+---
+
+## Running the Application Locally
+
+Start the backend and frontend in two separate terminals:
+
+**Terminal 1 — FastAPI ML Backend (`http://127.0.0.1:8000`)**
 ```powershell
+python backend/run.py
+```
+
+**Terminal 2 — React Vite Frontend (`http://localhost:3000`)**
+```powershell
+npm run dev -- --port 3000
+```
+
+### Local Access URLs
+- **SOC Web Application:** `http://localhost:3000`
+- **FastAPI Root & Health:** `http://127.0.0.1:8000/api/health`
+- **Interactive API Docs (Swagger UI):** `http://127.0.0.1:8000/docs`
+
+---
+
+## Model Training, Evaluation & Automated Tests
+
+```powershell
+# Re-train both LightGBM & Random Forest with GroupShuffleSplit + 3-Fold GroupKFold CV
+python backend/train_dual_models.py
+
+# Independently verify saved models against untouched unseen senders (0 overlap check)
+python backend/final_audit_verify.py
+
+# Run backend API & service verification tests
+python backend/test_api.py
+python backend/test_direct.py
+python backend/test_model_api.py
+python backend/test_model_async.py
+python backend/test_model_service_direct.py
+python backend/test_full_verification.py
+
+# Verify production React build and Chrome end-to-end suite
 npm run build
-npm run preview
+node test_e2e_browser.js
 ```
-*(The production build compiles with zero errors in under 8 seconds).*
+
+---
+
+## Screenshots
+
+| Main SOC Dashboard | Model Training & 20-Class Evaluation |
+| :---: | :---: |
+| ![Main SOC Dashboard](docs/screenshots/dashboard.png) | ![Model Training Studio](docs/screenshots/model-training.png) |
+
+| Real-Time Spatial Radar Monitor | Adversarial Attack Simulation |
+| :---: | :---: |
+| ![Real-Time V2X Monitor](docs/screenshots/realtime-monitor.png) | ![Attack Simulation Sandbox](docs/screenshots/attack-simulation.png) |
+
+---
+
+## Team & Contribution Summary
+
+- **Repository Owner / Lead Developer:** [@P-77cloud](https://github.com/P-77cloud) — End-to-end system design, V2X SOC frontend, FastAPI microservices, causal ML feature pipeline, model evaluation, and testing integration for BTech CSE Major Project.
+- **Academic Track:** BTech Computer Science & Engineering — Connected Autonomous Vehicle Cybersecurity (V2X Misbehavior Detection).

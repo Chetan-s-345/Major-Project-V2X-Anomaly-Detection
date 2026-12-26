@@ -218,13 +218,13 @@ export const CLASSIFICATION_REPORT = [
 
 // Dynamic Training Progression for Random Forest (Tree Ensemble Construction)
 export const TRAINING_CURVE_DATA = [
-  { epoch: 1, trees: 10, oobError: 0.142, trainAcc: 88.5, valAcc: 87.2, f1: 86.8 },
-  { epoch: 5, trees: 40, oobError: 0.068, trainAcc: 94.6, valAcc: 93.8, f1: 93.4 },
-  { epoch: 10, trees: 80, oobError: 0.038, trainAcc: 97.2, valAcc: 96.5, f1: 96.1 },
-  { epoch: 15, trees: 120, oobError: 0.024, trainAcc: 98.1, valAcc: 97.6, f1: 97.3 },
-  { epoch: 20, trees: 150, oobError: 0.018, trainAcc: 98.5, valAcc: 98.1, f1: 97.8 },
-  { epoch: 25, trees: 180, oobError: 0.015, trainAcc: 98.7, valAcc: 98.4, f1: 98.1 },
-  { epoch: 30, trees: 200, oobError: 0.013, trainAcc: 98.9, valAcc: 98.6, f1: 98.4 },
+  { epoch: 1, trees: 10, oobError: 0.142, trainLoss: 0.115, valLoss: 0.128, trainAcc: 88.5, valAcc: 87.2, f1: 86.8 },
+  { epoch: 5, trees: 40, oobError: 0.068, trainLoss: 0.054, valLoss: 0.062, trainAcc: 94.6, valAcc: 93.8, f1: 93.4 },
+  { epoch: 10, trees: 80, oobError: 0.038, trainLoss: 0.028, valLoss: 0.035, trainAcc: 97.2, valAcc: 96.5, f1: 96.1 },
+  { epoch: 15, trees: 120, oobError: 0.024, trainLoss: 0.019, valLoss: 0.024, trainAcc: 98.1, valAcc: 97.6, f1: 97.3 },
+  { epoch: 20, trees: 150, oobError: 0.018, trainLoss: 0.015, valLoss: 0.019, trainAcc: 98.5, valAcc: 98.1, f1: 97.8 },
+  { epoch: 25, trees: 180, oobError: 0.015, trainLoss: 0.013, valLoss: 0.016, trainAcc: 98.7, valAcc: 98.4, f1: 98.1 },
+  { epoch: 30, trees: 200, oobError: 0.013, trainLoss: 0.011, valLoss: 0.014, trainAcc: 98.9, valAcc: 98.6, f1: 98.4 },
 ];
 
 // ROC Curve Points for Random Forest Classifier

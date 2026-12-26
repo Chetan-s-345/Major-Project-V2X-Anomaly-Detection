@@ -7,6 +7,7 @@ import {
   ResponsiveContainer
 } from 'recharts';
 import { ATTACK_CATEGORIES } from '../../data/mockV2XData';
+import { useSentinel } from '../../context/SentinelContext';
 
 const CustomTooltip = ({ active, payload }) => {
   if (active && payload && payload.length) {
@@ -34,8 +35,72 @@ const CustomTooltip = ({ active, payload }) => {
   return null;
 };
 
-const AttackDistributionChart = ({ data = ATTACK_CATEGORIES, height = 260 }) => {
+const AttackDistributionChart = ({ data, height = 260 }) => {
+  const { modelMetrics } = useSentinel();
   const [activeIndex, setActiveIndex] = useState(null);
+
+  // If real per-class performance data is available, compute actual test attack categories
+  let chartData = data;
+  let totalAttacksCount = 24307;
+
+  if (!chartData && modelMetrics?.per_class_performance) {
+    const pcp = modelMetrics.per_class_performance;
+    const getSupport = (id) => {
+      const item = pcp.find(c => c.class_id === id);
+      return item ? item.support : 0;
+    };
+
+    const sybilCount = getSupport(15) + getSupport(16);
+    const kinematicReplayCount = getSupport(9) + getSupport(10) + getSupport(11) + getSupport(12) + getSupport(17) + getSupport(19);
+    const posCount = getSupport(1) + getSupport(2) + getSupport(3) + getSupport(4) + getSupport(18);
+    const dosCount = getSupport(13) + getSupport(14);
+    const spdCount = getSupport(5) + getSupport(6) + getSupport(7) + getSupport(8);
+
+    totalAttacksCount = sybilCount + kinematicReplayCount + posCount + dosCount + spdCount;
+
+    chartData = [
+      {
+        name: 'Sybil Multi-Node Attacks',
+        count: sybilCount,
+        percentage: ((sybilCount / totalAttacksCount) * 100).toFixed(1),
+        color: '#A855F7',
+        description: 'Multi-MAC pseudonym clustering & grid pattern forgery (Classes 15, 16).'
+      },
+      {
+        name: 'Kinematic & Replay Attacks',
+        count: kinematicReplayCount,
+        percentage: ((kinematicReplayCount / totalAttacksCount) * 100).toFixed(1),
+        color: '#EC4899',
+        description: 'Ghost vehicle stops, message replay & acceleration outliers (Classes 9, 10, 11, 12, 17, 19).'
+      },
+      {
+        name: 'Position Spoofing & Leaps',
+        count: posCount,
+        percentage: ((posCount / totalAttacksCount) * 100).toFixed(1),
+        color: '#00F0FF',
+        description: 'Constant/random coordinate offsets & kinematic jump violations (Classes 1, 2, 3, 4, 18).'
+      },
+      {
+        name: 'DoS Channel Flooding',
+        count: dosCount,
+        percentage: ((dosCount / totalAttacksCount) * 100).toFixed(1),
+        color: '#EF4444',
+        description: 'High-frequency broadcast saturation & channel denial (Classes 13, 14).'
+      },
+      {
+        name: 'Speed Spoofing & Offsets',
+        count: spdCount,
+        percentage: ((spdCount / totalAttacksCount) * 100).toFixed(1),
+        color: '#F59E0B',
+        description: 'Velocity falsification & phantom acceleration/braking (Classes 5, 6, 7, 8).'
+      }
+    ];
+  }
+
+  if (!chartData || chartData.length === 0) {
+    chartData = ATTACK_CATEGORIES;
+    totalAttacksCount = 93400;
+  }
 
   return (
     <div className="flex flex-col sm:flex-row items-center gap-4">
@@ -44,7 +109,7 @@ const AttackDistributionChart = ({ data = ATTACK_CATEGORIES, height = 260 }) => 
           <PieChart>
             <Tooltip content={<CustomTooltip />} />
             <Pie
-              data={data}
+              data={chartData}
               cx="50%"
               cy="50%"
               innerRadius={55}
@@ -54,7 +119,7 @@ const AttackDistributionChart = ({ data = ATTACK_CATEGORIES, height = 260 }) => 
               onMouseEnter={(_, index) => setActiveIndex(index)}
               onMouseLeave={() => setActiveIndex(null)}
             >
-              {data.map((entry, index) => (
+              {chartData.map((entry, index) => (
                 <Cell
                   key={`cell-${index}`}
                   fill={entry.color}
@@ -75,14 +140,16 @@ const AttackDistributionChart = ({ data = ATTACK_CATEGORIES, height = 260 }) => 
         {/* Center label */}
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none font-mono">
           <span className="text-[10px] text-slate-400 uppercase tracking-widest">Attacks</span>
-          <span className="text-xl font-bold text-white">93.4k</span>
+          <span className="text-xl font-bold text-white">
+            {totalAttacksCount >= 1000 ? `${(totalAttacksCount / 1000).toFixed(1)}k` : totalAttacksCount}
+          </span>
           <span className="text-[10px] text-cyan-400">Total Flagged</span>
         </div>
       </div>
 
       {/* Legend & Breakdown */}
       <div className="w-full sm:w-1/2 space-y-2 font-mono text-xs">
-        {data.map((item, idx) => (
+        {chartData.map((item, idx) => (
           <div
             key={item.name}
             onMouseEnter={() => setActiveIndex(idx)}

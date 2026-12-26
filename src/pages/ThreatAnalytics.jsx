@@ -33,12 +33,59 @@ const ThreatAnalytics = () => {
     setThreatEvents,
     activeFilterSeverity, 
     setActiveFilterSeverity,
-    addToast
+    addToast,
+    backendConnected,
+    modelMetrics
   } = useSentinel();
 
-  const [selectedAttackTab, setSelectedAttackTab] = useState(ATTACK_CATEGORIES[0].name);
+  // Dynamically derive actual test attack categories from backend ML model if available
+  const categories = React.useMemo(() => {
+    if (backendConnected && modelMetrics?.per_class_performance) {
+      const pcp = modelMetrics.per_class_performance;
+      const getSupport = (id) => {
+        const item = pcp.find(c => c.class_id === id);
+        return item ? item.support : 0;
+      };
+      const sybilCount = getSupport(15) + getSupport(16);
+      const kinematicReplayCount = getSupport(9) + getSupport(10) + getSupport(11) + getSupport(12) + getSupport(17) + getSupport(19);
+      const posCount = getSupport(1) + getSupport(2) + getSupport(3) + getSupport(4) + getSupport(18);
+      const dosCount = getSupport(13) + getSupport(14);
+      const spdCount = getSupport(5) + getSupport(6) + getSupport(7) + getSupport(8);
+      const total = sybilCount + kinematicReplayCount + posCount + dosCount + spdCount;
+      return [
+        { name: 'Position Spoofing', count: posCount, percentage: ((posCount / total) * 100).toFixed(1), color: '#00F0FF', description: 'Fabricated GPS coordinates or unrealistic spatial teleportation violating kinematic laws.' },
+        { name: 'Kinematic & Replay', count: kinematicReplayCount, percentage: ((kinematicReplayCount / total) * 100).toFixed(1), color: '#38BDF8', description: 'Replay, delayed packets, and heading anomaly attacks (Classes 9, 10, 11, 12, 17, 19).' },
+        { name: 'Sybil Multi-Node', count: sybilCount, percentage: ((sybilCount / total) * 100).toFixed(1), color: '#F59E0B', description: 'Single physical vehicle broadcasting hundreds of distinct pseudo-identities with matching RF RSSI footprints.' },
+        { name: 'DoS / Channel Flooding', count: dosCount, percentage: ((dosCount / total) * 100).toFixed(1), color: '#EF4444', description: 'Overwhelming 5.9 GHz DSRC/C-V2X channels with excessive broadcast rates.' },
+        { name: 'Speed Anomaly', count: spdCount, percentage: ((spdCount / total) * 100).toFixed(1), color: '#8B5CF6', description: 'Physically impossible acceleration/deceleration exceeding vehicle kinematic thresholds.' },
+      ];
+    }
+    return ATTACK_CATEGORIES;
+  }, [backendConnected, modelMetrics]);
+
+  const topFeatures = React.useMemo(() => {
+    const ranking = modelMetrics?.feature_importance_ranking || modelMetrics?.feature_importances;
+    if (backendConnected && ranking && ranking.length > 0) {
+      const topImp = Math.max(...ranking.slice(0, 4).map(f => f.importance || 0), 0.01);
+      return ranking.slice(0, 4).map((f, i) => ({
+        name: `${f.feature} (Rank #${i + 1})`,
+        pct: (f.importance * 100).toFixed(2),
+        barWidth: Math.min(100, Math.round((f.importance / topImp) * 95)),
+        color: 'text-cyan-400',
+        barColor: 'bg-cyan-400'
+      }));
+    }
+    return [
+      { name: 'Kinematic Spatial Delta (Δd)', pct: '38.2', barWidth: 82, color: 'text-red-400', barColor: 'bg-red-400' },
+      { name: 'Instantaneous Accel Outlier (Δa)', pct: '26.4', barWidth: 64, color: 'text-amber-400', barColor: 'bg-amber-400' },
+      { name: 'RSSI Distance Mismatch', pct: '18.1', barWidth: 45, color: 'text-cyan-400', barColor: 'bg-cyan-400' },
+      { name: 'Heading Drift / Angular Delta', pct: '11.3', barWidth: 28, color: 'text-blue-500', barColor: 'bg-blue-500' },
+    ];
+  }, [backendConnected, modelMetrics]);
+
+  const [selectedAttackTab, setSelectedAttackTab] = useState(categories[0].name);
   const [searchTerm, setSearchTerm] = useState('');
-  const [inspectedEvent, setInspectedEvent] = useState(threatEvents[0]);
+  const [inspectedEventId, setInspectedEventId] = useState(threatEvents[0]?.id);
 
   // Filter threat events
   const filteredEvents = threatEvents.filter((evt) => {
@@ -52,8 +99,31 @@ const ThreatAnalytics = () => {
     return matchesSearch && evt.severity === activeFilterSeverity;
   });
 
+  const inspectedEvent =
+    threatEvents.find((e) => e.id === inspectedEventId) ||
+    filteredEvents[0] ||
+    threatEvents[0] ||
+    null;
+
+  const setInspectedEvent = (evt) => {
+    if (evt?.id) setInspectedEventId(evt.id);
+  };
+
   const handleExportForensicReport = () => {
-    addToast('info', 'Forensic Export Generated', 'Exported JSON incident investigation log and cryptographic audit trail.');
+    const exportPayload = {
+      exported_at: new Date().toISOString(),
+      model_algorithm: modelMetrics?.algorithm || 'LGBMClassifier',
+      total_incidents: filteredEvents.length,
+      incidents: filteredEvents,
+    };
+    const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'v2x_sentinel_forensic_incidents.json';
+    link.click();
+    URL.revokeObjectURL(url);
+    addToast('success', 'Forensic Export Downloaded', `Exported ${filteredEvents.length} incident records as JSON audit trail.`);
   };
 
   const handleRevokeCertificate = (evt) => {
@@ -74,7 +144,9 @@ const ThreatAnalytics = () => {
             <h1 className="text-2xl lg:text-3xl font-extrabold text-white tracking-tight font-mono">
               THREAT & MISBEHAVIOR ANALYTICS
             </h1>
-            <Badge variant="DANGER">INCIDENT INVESTIGATION</Badge>
+            <Badge variant={backendConnected ? "SUCCESS" : "DANGER"}>
+              {backendConnected ? "FASTAPI FORENSICS ACTIVE" : "INCIDENT INVESTIGATION"}
+            </Badge>
           </div>
           <p className="text-sm text-slate-400 mt-1">
             Deep forensic analysis, Random Forest decision tree attribution, and SCMS revocation actions.
@@ -95,13 +167,17 @@ const ThreatAnalytics = () => {
 
       {/* Demonstration Banner */}
       <DemonstrationBanner
-        title="Phase 1 Explainable AI & Incident Forensics"
-        message="Incident logs and feature attribution scores are derived from the Random Forest Classifier on simulated VeReMi Extension attack traces. Phase 2 will link live explainability pipelines via TreeSHAP and real SCMS (Security Credential Management System) integration."
+        title={backendConnected ? `${modelMetrics?.algorithm || 'ML Sentinel'} Explainability & Forensic Inspector Active` : "Explainable AI & Incident Forensics"}
+        message={
+          backendConnected
+            ? `Forensic incident classification mapped against verified 20-class ${modelMetrics?.algorithm || 'ML'} model (${modelMetrics?.num_features || 79} features). Evaluated on ${(modelMetrics?.test_samples || 101245).toLocaleString()} unseen VeReMi Extension test packets.`
+            : "Connect the FastAPI backend to map forensic incident attributions against the live trained 20-class ML pipeline."
+        }
       />
 
       {/* Attack Taxonomy Cards (5 Cards) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        {ATTACK_CATEGORIES.map((cat) => {
+        {categories.map((cat) => {
           const isSelected = selectedAttackTab === cat.name;
           return (
             <div
@@ -287,48 +363,20 @@ const ThreatAnalytics = () => {
                 {/* Explainable AI (Random Forest Gini Feature Impact) */}
                 <div className="p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 space-y-2.5">
                   <span className="text-[10px] text-cyan-400 uppercase font-bold block">
-                    FEATURE ATTRIBUTION IN CLASSIFICATION DECISION
+                    {backendConnected ? "ACTUAL TRAINED GINI FEATURE ATTRIBUTION" : "FEATURE ATTRIBUTION IN CLASSIFICATION DECISION"}
                   </span>
 
-                  <div>
-                    <div className="flex justify-between text-[11px] mb-1">
-                      <span className="text-slate-300">Kinematic Spatial Delta (Δd)</span>
-                      <span className="text-red-400 font-bold">+38.2%</span>
+                  {topFeatures.map((tf) => (
+                    <div key={tf.name}>
+                      <div className="flex justify-between text-[11px] mb-1">
+                        <span className="text-slate-300">{tf.name}</span>
+                        <span className={`${tf.color} font-bold`}>+{tf.pct}%</span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                        <div className={`h-full ${tf.barColor} rounded-full`} style={{ width: `${tf.barWidth}%` }} />
+                      </div>
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                      <div className="h-full bg-red-400 rounded-full" style={{ width: '82%' }} />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between text-[11px] mb-1">
-                      <span className="text-slate-300">Instantaneous Accel Outlier (Δa)</span>
-                      <span className="text-red-400 font-bold">+26.4%</span>
-                    </div>
-                    <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                      <div className="h-full bg-amber-400 rounded-full" style={{ width: '64%' }} />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between text-[11px] mb-1">
-                      <span className="text-slate-300">RSSI Distance Mismatch</span>
-                      <span className="text-cyan-400 font-bold">+18.1%</span>
-                    </div>
-                    <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                      <div className="h-full bg-cyan-400 rounded-full" style={{ width: '45%' }} />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between text-[11px] mb-1">
-                      <span className="text-slate-300">Heading Drift / Angular Delta</span>
-                      <span className="text-slate-300 font-bold">+11.3%</span>
-                    </div>
-                    <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                      <div className="h-full bg-blue-500 rounded-full" style={{ width: '28%' }} />
-                    </div>
-                  </div>
+                  ))}
                 </div>
 
                 {/* Operator Actions */}

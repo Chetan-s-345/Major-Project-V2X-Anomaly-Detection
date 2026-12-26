@@ -23,8 +23,14 @@ const Header = ({ onOpenSidebar }) => {
     streamSpeed, 
     setStreamSpeed,
     metrics,
+    modelStatus,
+    backendConnected,
     addToast
   } = useSentinel();
+
+  const activeEngineLabel = backendConnected
+    ? `${(modelStatus?.production_model === 'random_forest' || modelStatus?.algorithm === 'RandomForestClassifier') ? 'RANDOM FOREST' : 'LIGHTGBM'} (${modelStatus?.n_estimators || 400} TREES)`
+    : 'ML BACKEND OFFLINE';
 
   const [currentTime, setCurrentTime] = useState(new Date());
 
@@ -62,7 +68,7 @@ const Header = ({ onOpenSidebar }) => {
             className="px-2 py-0.5 rounded bg-blue-950/70 text-cyan-300 border border-blue-800/60 font-semibold hover:border-cyan-500/60 flex items-center gap-1.5 transition-colors"
           >
             <GitBranch className="w-3.5 h-3.5 text-cyan-400" />
-            <span>RANDOM FOREST (200 TREES)</span>
+            <span>{activeEngineLabel}</span>
           </Link>
           <span className="text-slate-400">•</span>
           <span className="text-slate-400">VeReMi Extension</span>

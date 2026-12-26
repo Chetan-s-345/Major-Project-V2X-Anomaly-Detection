@@ -1,0 +1,22 @@
+{
+  "0": "Genuine / Normal BSM",
+  "1": "Constant Position Spoofing",
+  "2": "Constant Position Offset",
+  "3": "Random Position Spoofing",
+  "4": "Random Position Offset",
+  "5": "Constant Speed Anomaly",
+  "6": "Constant Speed Offset",
+  "7": "Random Speed Anomaly",
+  "8": "Random Speed Offset",
+  "9": "Eventual Stop (Ghost Vehicle)",
+  "10": "Disruptive Kinematics",
+  "11": "Data Playback (Message Replay)",
+  "12": "Delayed Stale Message",
+  "13": "DoS Random Channel Flooding",
+  "14": "DoS Disruptive Flooding",
+  "15": "Sybil Attack (Grid Pattern)",
+  "16": "Sybil Attack (Random Vehicle Footprint)",
+  "17": "Heading / Yaw Angle Spoofing",
+  "18": "Position Sudden Leap (Kinematic Jump)",
+  "19": "Acceleration Outlier"
+}

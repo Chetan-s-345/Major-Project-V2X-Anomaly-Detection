@@ -26,7 +26,7 @@ const Layout = () => {
               V2X SENTINEL © 2026 • AI-Powered Connected Vehicle Misbehavior Detection System
             </span>
             <span className="text-cyan-400/90 font-medium">
-              Phase 1 Academic Review Edition • IEEE 802.11p & C-V2X PC5
+              Production Dual-ML SOC Edition • IEEE 802.11p & C-V2X PC5
             </span>
           </div>
         </footer>

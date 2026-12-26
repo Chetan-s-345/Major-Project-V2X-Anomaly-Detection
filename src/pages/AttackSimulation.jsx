@@ -87,7 +87,10 @@ const PRESET_SCENARIOS = [
 ];
 
 const AttackSimulation = () => {
-  const { injectAttackSimulation, injectionResult, hyperparameters } = useSentinel();
+  const { injectAttackSimulation, injectionResult, hyperparameters, backendConnected, modelStatus } = useSentinel();
+
+  const activeAlgoName = modelStatus?.algorithm || 'LGBMClassifier';
+  const activeTreesCount = modelStatus?.n_estimators || hyperparameters.nEstimators || 400;
 
   const [activeScenario, setActiveScenario] = useState(PRESET_SCENARIOS[0]);
   const [attackType, setAttackType] = useState('Speed Anomaly');
@@ -108,21 +111,19 @@ const AttackSimulation = () => {
     setRssi(sc.params.rssi);
   };
 
-  const handleRunInjection = () => {
+  const handleRunInjection = async () => {
     setIsInjecting(true);
-    setTimeout(() => {
-      injectAttackSimulation({
-        attackType,
-        vehicleId,
-        speedDelta,
-        posLeap,
-        frequency,
-        rssi,
-        severity: Math.abs(speedDelta) > 50 || posLeap > 30 || frequency > 100 ? 'CRITICAL' : 'HIGH',
-        description: `Injected ${attackType} on vehicle ${vehicleId}. Random Forest ensemble detected physical kinematic violation.`
-      });
-      setIsInjecting(false);
-    }, 600);
+    await injectAttackSimulation({
+      attackType,
+      vehicleId,
+      speedDelta,
+      posLeap,
+      frequency,
+      rssi,
+      severity: Math.abs(speedDelta) > 50 || posLeap > 30 || frequency > 100 ? 'CRITICAL' : 'HIGH',
+      description: `Injected ${attackType} on vehicle ${vehicleId}. Random Forest evaluated kinematic attributes.`
+    });
+    setIsInjecting(false);
   };
 
   return (
@@ -134,7 +135,9 @@ const AttackSimulation = () => {
             <h1 className="text-2xl lg:text-3xl font-extrabold text-white tracking-tight font-mono">
               ATTACK SIMULATION & SCENARIO INJECTOR
             </h1>
-            <Badge variant="PURPLE">SECURITY SANDBOX</Badge>
+            <Badge variant={backendConnected ? "SUCCESS" : "PURPLE"}>
+              {backendConnected ? "FASTAPI INFERENCE ACTIVE" : "SECURITY SANDBOX"}
+            </Badge>
           </div>
           <p className="text-sm text-slate-400 mt-1">
             Test and validate the primary Random Forest Classifier against adversarial VeReMi Extension misbehaviors in real time.
@@ -317,11 +320,13 @@ const AttackSimulation = () => {
         {/* Right 6 Cols: Sentinel Detection Verdict */}
         <div className="lg:col-span-6">
           <Card
-            title="Random Forest Interception Response"
+            title="ML Sentinel Interception Response"
             subtitle="Ensemble decision consensus and edge classification"
             headerAction={
               injectionResult ? (
-                <Badge variant="DANGER">ATTACK INTERCEPTED</Badge>
+                <Badge variant={injectionResult.status === 'VERIFIED NORMAL' ? 'SUCCESS' : 'DANGER'}>
+                  {injectionResult.status === 'VERIFIED NORMAL' ? 'VERIFIED NORMAL' : 'ATTACK INTERCEPTED'}
+                </Badge>
               ) : (
                 <Badge variant="LOW">STANDBY FOR INJECTION</Badge>
               )
@@ -330,19 +335,36 @@ const AttackSimulation = () => {
             {injectionResult ? (
               <div className="space-y-4 font-mono text-xs">
                 {/* Interception Alert Header */}
-                <div className="p-4 rounded-xl border border-red-500/50 bg-red-950/30 text-slate-200 space-y-2 shadow-glow-danger">
+                <div className={`p-4 rounded-xl border text-slate-200 space-y-2 ${
+                  injectionResult.status === 'VERIFIED NORMAL'
+                    ? 'border-emerald-500/50 bg-emerald-950/30'
+                    : 'border-red-500/50 bg-red-950/30 shadow-glow-danger'
+                }`}>
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2 text-red-400 font-bold text-sm">
-                      <ShieldAlert className="w-5 h-5 animate-bounce" />
-                      MISBEHAVIOR POSITIVELY IDENTIFIED
+                    <span className={`flex items-center gap-2 font-bold text-sm ${
+                      injectionResult.status === 'VERIFIED NORMAL' ? 'text-emerald-400' : 'text-red-400'
+                    }`}>
+                      {injectionResult.status === 'VERIFIED NORMAL' ? (
+                        <>
+                          <ShieldCheck className="w-5 h-5" />
+                          NORMAL KINEMATIC TELEMETRY VERIFIED
+                        </>
+                      ) : (
+                        <>
+                          <ShieldAlert className="w-5 h-5 animate-bounce" />
+                          MISBEHAVIOR POSITIVELY IDENTIFIED: {injectionResult.attackType}
+                        </>
+                      )}
                     </span>
-                    <span className="px-2 py-0.5 rounded bg-red-500 text-slate-950 font-bold text-[10px]">
+                    <span className={`px-2 py-0.5 rounded font-bold text-[10px] ${
+                      injectionResult.status === 'VERIFIED NORMAL' ? 'bg-emerald-500 text-slate-950' : 'bg-red-500 text-slate-950'
+                    }`}>
                       {injectionResult.latency}
                     </span>
                   </div>
 
                   <p className="text-xs text-slate-300 font-sans leading-relaxed">
-                    The <span className="text-cyan-300 font-bold">Random Forest Classifier</span> detected a statistically significant kinematic violation from vehicle <span className="font-mono text-cyan-300 font-bold">{injectionResult.vehicleId}</span>. The anomalous BSM packet was prevented from propagating to nearby connected vehicles.
+                    The <span className="text-cyan-300 font-bold">{injectionResult.modelUsed || 'ML Sentinel'} Classifier</span> classified telemetry from <span className="font-mono text-cyan-300 font-bold">{injectionResult.vehicleId}</span> as <strong className="text-white">{injectionResult.attackType}</strong> (Class {injectionResult.predictedClassId ?? 0}).
                   </p>
                 </div>
 
@@ -369,24 +391,44 @@ const AttackSimulation = () => {
                 <div className="p-3 rounded-xl border border-slate-800 bg-slate-900/70 space-y-2 text-[11px]">
                   <div className="flex justify-between">
                     <span className="text-slate-400">Primary Classifier:</span>
-                    <span className="text-cyan-300 font-bold">Random Forest ({hyperparameters.nEstimators} Trees)</span>
+                    <span className="text-cyan-300 font-bold">
+                      {injectionResult.modelUsed || activeAlgoName} ({activeTreesCount} Trees)
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400">SCMS Pseudonym Status:</span>
-                    <span className="text-red-400 font-bold">Blacklisted on CRL</span>
+                    <span className={injectionResult.status === 'VERIFIED NORMAL' ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold'}>
+                      {injectionResult.status === 'VERIFIED NORMAL' ? 'Authorized & Active' : injectionResult.status === 'BACKEND OFFLINE' ? 'Unverified (Offline)' : 'Blacklisted on CRL'}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400">Cooperative Action:</span>
-                    <span className="text-white">Broadcast Misbehavior Report (MBR)</span>
+                    <span className="text-white">{injectionResult.action || 'Broadcast Misbehavior Report (MBR)'}</span>
                   </div>
+                  {injectionResult.topCandidates && injectionResult.topCandidates.length > 0 && (
+                    <div className="pt-2 border-t border-slate-800">
+                      <span className="text-slate-400 block mb-1">Top-3 Model Candidate Probabilities:</span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {injectionResult.topCandidates.map((cand) => (
+                          <span key={cand.class_id} className="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-cyan-300 font-mono">
+                            C{cand.class_id} ({cand.probability}%): {cand.name}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                <div className="p-3 rounded-xl border border-emerald-500/30 bg-emerald-950/20 text-emerald-300 flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
-                  <span className="text-xs">
-                    Adjacent autonomous vehicles safely shielded from phantom hazard.
-                  </span>
-                </div>
+                {injectionResult.status !== 'BACKEND OFFLINE' && (
+                  <div className="p-3 rounded-xl border border-emerald-500/30 bg-emerald-950/20 text-emerald-300 flex items-center gap-2">
+                    <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
+                    <span className="text-xs">
+                      {injectionResult.status === 'VERIFIED NORMAL'
+                        ? 'Legitimate kinematic BSM safely forwarded to adjacent autonomous vehicles.'
+                        : 'Adjacent autonomous vehicles safely shielded from phantom hazard.'}
+                    </span>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="py-16 text-center space-y-3">

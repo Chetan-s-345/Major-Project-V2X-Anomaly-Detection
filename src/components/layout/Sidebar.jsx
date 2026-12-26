@@ -36,8 +36,8 @@ const NAV_ITEMS = [
     path: '/training',
     label: 'Model Training',
     icon: BrainCircuit,
-    badge: 'Random Forest',
-    description: 'Random Forest & ML evaluation'
+    badge: 'ML Studio',
+    description: 'LightGBM & RF evaluation'
   },
   {
     path: '/monitor',
@@ -70,7 +70,10 @@ const NAV_ITEMS = [
 ];
 
 const Sidebar = ({ isOpen, onClose }) => {
-  const { metrics } = useSentinel();
+  const { metrics, backendConnected, modelStatus } = useSentinel();
+  const engineShort = backendConnected
+    ? ((modelStatus?.production_model === 'random_forest' || modelStatus?.algorithm === 'RandomForestClassifier') ? 'RF ENSEMBLE' : 'LGBM ENGINE')
+    : 'OFFLINE';
 
   return (
     <>
@@ -107,11 +110,11 @@ const Sidebar = ({ isOpen, onClose }) => {
           </div>
 
           <div className="mt-3 flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 text-[11px] font-mono">
-            <span className="flex items-center gap-1.5 text-emerald-400">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              SOC SYSTEM ONLINE
+            <span className={`flex items-center gap-1.5 ${backendConnected ? 'text-emerald-400' : 'text-amber-400'}`}>
+              <span className={`w-2 h-2 rounded-full animate-pulse ${backendConnected ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+              {backendConnected ? 'SOC SYSTEM ONLINE' : 'BACKEND OFFLINE'}
             </span>
-            <span className="text-cyan-300 font-bold">RF ENSEMBLE</span>
+            <span className="text-cyan-300 font-bold">{engineShort}</span>
           </div>
         </div>
 

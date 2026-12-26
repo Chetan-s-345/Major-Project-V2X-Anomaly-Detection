@@ -1,0 +1,3745 @@
+{
+  "model_name": "LightGBM Gradient Boosted Forest (VeReMi 20-Class)",
+  "algorithm": "LGBMClassifier",
+  "n_estimators": 400,
+  "sample_size": 514914,
+  "train_samples": 413669,
+  "test_samples": 101245,
+  "train_senders": 3154,
+  "test_senders": 789,
+  "split_strategy": "GroupShuffleSplit (by sender ID - 0 overlap) + 3-Fold GroupKFold CV",
+  "training_config": {
+    "sampling_method": "Knuth multiplicative hash (sender % 1000 < 160 across 3.19M CSV)",
+    "random_seed": 42,
+    "lgbm_params": {
+      "n_estimators": 400,
+      "learning_rate": 0.07,
+      "num_leaves": 127,
+      "max_depth": 18
+    },
+    "rf_params": {
+      "n_estimators": 200,
+      "max_depth": 30,
+      "class_weight": "balanced_subsample"
+    }
+  },
+  "cv_results": {
+    "folds": 3,
+    "strategy": "StratifiedGroupKFold (sender, 0 overlap, 20 classes per fold)",
+    "fold_accuracies": [
+      94.15,
+      93.87,
+      93.57
+    ],
+    "mean_cv_accuracy": 93.86,
+    "std_cv_accuracy": 0.24,
+    "mean_cv_weighted_f1": 93.54,
+    "mean_cv_macro_f1": 86.41
+  },
+  "num_features": 79,
+  "feature_names": [
+    "type",
+    "posx",
+    "posy",
+    "posz",
+    "posx_n",
+    "posy_n",
+    "posz_n",
+    "spdx",
+    "spdy",
+    "spdz",
+    "spdx_n",
+    "spdy_n",
+    "spdz_n",
+    "aclx",
+    "acly",
+    "aclz",
+    "aclx_n",
+    "acly_n",
+    "aclz_n",
+    "hedx",
+    "hedy",
+    "hedz",
+    "hedx_n",
+    "hedy_n",
+    "hedz_n",
+    "speed_mag",
+    "accel_mag",
+    "pos_noise_mag",
+    "spd_noise_mag",
+    "acl_noise_mag",
+    "hed_noise_mag",
+    "hed_spd_cos",
+    "hed_spd_sin",
+    "theta_hed",
+    "theta_spd",
+    "angle_diff",
+    "vel_acc_cos",
+    "accel_tangential",
+    "accel_normal",
+    "curvature_proxy",
+    "kinetic_energy",
+    "power_proxy",
+    "dist_center",
+    "pos_ratio_xy",
+    "grid_mod_25_x",
+    "grid_mod_25_y",
+    "grid_sin_25",
+    "grid_sin_50",
+    "pos_to_noise",
+    "spd_to_noise",
+    "dt",
+    "has_prev",
+    "dx",
+    "dy",
+    "dist_step",
+    "dvx",
+    "dvy",
+    "dhed",
+    "delta_theta_hed",
+    "yaw_rate",
+    "jerk_mag",
+    "speed_imp",
+    "pos_pred_err",
+    "pos_trap_err",
+    "spd_pred_err",
+    "speed_mismatch",
+    "pos_err_vs_noise",
+    "is_same_pos",
+    "is_same_spd",
+    "replay_min_dist",
+    "roll_err_mean",
+    "roll_err_max",
+    "roll_dt_mean",
+    "roll_dt_min",
+    "roll_dt_std",
+    "roll_spd_std",
+    "roll_step_std",
+    "roll_same_pos_rate",
+    "roll_angle_diff_mean"
+  ],
+  "metrics": {
+    "accuracy": 96.19,
+    "macro_precision": 93.88,
+    "weighted_precision": 96.18,
+    "macro_recall": 87.87,
+    "weighted_recall": 96.19,
+    "macro_f1": 90.01,
+    "weighted_f1": 95.99,
+    "auc_roc": 0.9837,
+    "baseline_accuracy": 80.76,
+    "initial_rf_accuracy": 55.07,
+    "accuracy_improvement_vs_80_76": 14.2,
+    "accuracy_improvement_vs_55_07": 39.89
+  },
+  "timing": {
+    "training_time_seconds": 199.49,
+    "testing_time_seconds": 31.57,
+    "per_sample_latency_ms": 0.3119
+  },
+  "roc_curve": [
+    {
+      "fpr": 0.0,
+      "tpr": 0.0
+    },
+    {
+      "fpr": 0.0,
+      "tpr": 0.135
+    },
+    {
+      "fpr": 0.0,
+      "tpr": 0.1819
+    },
+    {
+      "fpr": 0.0,
+      "tpr": 0.2182
+    },
+    {
+      "fpr": 0.0,
+      "tpr": 0.2549
+    },
+    {
+      "fpr": 0.0,
+      "tpr": 0.3046
+    },
+    {
+      "fpr": 0.0,
+      "tpr": 0.3696
+    },
+    {
+      "fpr": 0.0,
+      "tpr": 0.4776
+    },
+    {
+      "fpr": 0.0,
+      "tpr": 0.9213
+    },
+    {
+      "fpr": 0.00689,
+      "tpr": 0.9593
+    },
+    {
+      "fpr": 0.04812,
+      "tpr": 0.9668
+    },
+    {
+      "fpr": 0.17879,
+      "tpr": 0.9735
+    },
+    {
+      "fpr": 0.35836,
+      "tpr": 0.9801
+    },
+    {
+      "fpr": 0.56715,
+      "tpr": 0.9868
+    },
+    {
+      "fpr": 0.79143,
+      "tpr": 0.9933
+    },
+    {
+      "fpr": 1.0,
+      "tpr": 1.0
+    }
+  ],
+  "training_curve": [
+    {
+      "epoch": 4,
+      "trees": 10,
+      "oobError": 0.0397,
+      "trainLoss": 0.0023,
+      "valLoss": 0.0397,
+      "trainAcc": 99.77,
+      "valAcc": 96.03,
+      "f1": 95.93
+    },
+    {
+      "epoch": 8,
+      "trees": 25,
+      "oobError": 0.037,
+      "trainLoss": 0.0009,
+      "valLoss": 0.037,
+      "trainAcc": 99.91,
+      "valAcc": 96.3,
+      "f1": 96.15
+    },
+    {
+      "epoch": 12,
+      "trees": 50,
+      "oobError": 0.0354,
+      "trainLoss": 0.0005,
+      "valLoss": 0.0354,
+      "trainAcc": 99.95,
+      "valAcc": 96.46,
+      "f1": 96.27
+    },
+    {
+      "epoch": 16,
+      "trees": 100,
+      "oobError": 0.0355,
+      "trainLoss": 0.0004,
+      "valLoss": 0.0355,
+      "trainAcc": 99.96,
+      "valAcc": 96.45,
+      "f1": 96.28
+    },
+    {
+      "epoch": 20,
+      "trees": 150,
+      "oobError": 0.0354,
+      "trainLoss": 0.0003,
+      "valLoss": 0.0354,
+      "trainAcc": 99.97,
+      "valAcc": 96.46,
+      "f1": 96.28
+    },
+    {
+      "epoch": 24,
+      "trees": 200,
+      "oobError": 0.0349,
+      "trainLoss": 0.0003,
+      "valLoss": 0.0349,
+      "trainAcc": 99.97,
+      "valAcc": 96.51,
+      "f1": 96.33
+    }
+  ],
+  "per_class_performance": [
+    {
+      "class_id": 0,
+      "class_name": "Genuine / Normal BSM",
+      "precision": 96.99,
+      "recall": 99.86,
+      "f1_score": 98.4,
+      "support": 59667
+    },
+    {
+      "class_id": 1,
+      "class_name": "Constant Position Spoofing",
+      "precision": 99.95,
+      "recall": 99.18,
+      "f1_score": 99.56,
+      "support": 1838
+    },
+    {
+      "class_id": 2,
+      "class_name": "Constant Position Offset",
+      "precision": 98.43,
+      "recall": 42.63,
+      "f1_score": 59.49,
+      "support": 882
+    },
+    {
+      "class_id": 3,
+      "class_name": "Random Position Spoofing",
+      "precision": 99.55,
+      "recall": 98.37,
+      "f1_score": 98.95,
+      "support": 1347
+    },
+    {
+      "class_id": 4,
+      "class_name": "Random Position Offset",
+      "precision": 98.09,
+      "recall": 98.48,
+      "f1_score": 98.28,
+      "support": 989
+    },
+    {
+      "class_id": 5,
+      "class_name": "Constant Speed Anomaly",
+      "precision": 98.01,
+      "recall": 99.0,
+      "f1_score": 98.5,
+      "support": 896
+    },
+    {
+      "class_id": 6,
+      "class_name": "Constant Speed Offset",
+      "precision": 97.83,
+      "recall": 98.64,
+      "f1_score": 98.23,
+      "support": 1692
+    },
+    {
+      "class_id": 7,
+      "class_name": "Random Speed Anomaly",
+      "precision": 98.59,
+      "recall": 98.99,
+      "f1_score": 98.79,
+      "support": 1486
+    },
+    {
+      "class_id": 8,
+      "class_name": "Random Speed Offset",
+      "precision": 99.13,
+      "recall": 98.39,
+      "f1_score": 98.76,
+      "support": 1862
+    },
+    {
+      "class_id": 9,
+      "class_name": "Eventual Stop (Ghost Vehicle)",
+      "precision": 97.37,
+      "recall": 88.25,
+      "f1_score": 92.58,
+      "support": 587
+    },
+    {
+      "class_id": 10,
+      "class_name": "Disruptive Kinematics",
+      "precision": 90.03,
+      "recall": 85.57,
+      "f1_score": 87.74,
+      "support": 1677
+    },
+    {
+      "class_id": 11,
+      "class_name": "Data Playback (Message Replay)",
+      "precision": 85.72,
+      "recall": 84.13,
+      "f1_score": 84.92,
+      "support": 1934
+    },
+    {
+      "class_id": 12,
+      "class_name": "Delayed Stale Message",
+      "precision": 95.33,
+      "recall": 55.2,
+      "f1_score": 69.91,
+      "support": 1183
+    },
+    {
+      "class_id": 13,
+      "class_name": "DoS Random Channel Flooding",
+      "precision": 97.06,
+      "recall": 99.15,
+      "f1_score": 98.09,
+      "support": 5623
+    },
+    {
+      "class_id": 14,
+      "class_name": "DoS Disruptive Flooding",
+      "precision": 93.37,
+      "recall": 99.08,
+      "f1_score": 96.14,
+      "support": 2401
+    },
+    {
+      "class_id": 15,
+      "class_name": "Sybil Attack (Grid Pattern)",
+      "precision": 98.09,
+      "recall": 89.72,
+      "f1_score": 93.71,
+      "support": 3141
+    },
+    {
+      "class_id": 16,
+      "class_name": "Sybil Attack (Random Vehicle Footprint)",
+      "precision": 99.76,
+      "recall": 92.85,
+      "f1_score": 96.18,
+      "support": 7669
+    },
+    {
+      "class_id": 17,
+      "class_name": "Heading / Yaw Angle Spoofing",
+      "precision": 69.07,
+      "recall": 63.07,
+      "f1_score": 65.93,
+      "support": 1232
+    },
+    {
+      "class_id": 18,
+      "class_name": "Position Sudden Leap (Kinematic Jump)",
+      "precision": 94.14,
+      "recall": 95.66,
+      "f1_score": 94.89,
+      "support": 3643
+    },
+    {
+      "class_id": 19,
+      "class_name": "Acceleration Outlier",
+      "precision": 71.03,
+      "recall": 71.12,
+      "f1_score": 71.08,
+      "support": 1496
+    }
+  ],
+  "feature_importance_ranking": [
+    {
+      "rank": 1,
+      "feature": "hedx_n",
+      "importance": 0.02973,
+      "importance_pct": 2.97
+    },
+    {
+      "rank": 2,
+      "feature": "posy",
+      "importance": 0.02922,
+      "importance_pct": 2.92
+    },
+    {
+      "rank": 3,
+      "feature": "hed_noise_mag",
+      "importance": 0.02779,
+      "importance_pct": 2.78
+    },
+    {
+      "rank": 4,
+      "feature": "spd_noise_mag",
+      "importance": 0.02735,
+      "importance_pct": 2.73
+    },
+    {
+      "rank": 5,
+      "feature": "posx",
+      "importance": 0.02683,
+      "importance_pct": 2.68
+    },
+    {
+      "rank": 6,
+      "feature": "hedy_n",
+      "importance": 0.02672,
+      "importance_pct": 2.67
+    },
+    {
+      "rank": 7,
+      "feature": "spdx_n",
+      "importance": 0.02584,
+      "importance_pct": 2.58
+    },
+    {
+      "rank": 8,
+      "feature": "pos_ratio_xy",
+      "importance": 0.02569,
+      "importance_pct": 2.57
+    },
+    {
+      "rank": 9,
+      "feature": "spd_to_noise",
+      "importance": 0.02548,
+      "importance_pct": 2.55
+    },
+    {
+      "rank": 10,
+      "feature": "dist_center",
+      "importance": 0.02469,
+      "importance_pct": 2.47
+    },
+    {
+      "rank": 11,
+      "feature": "spdy_n",
+      "importance": 0.0243,
+      "importance_pct": 2.43
+    },
+    {
+      "rank": 12,
+      "feature": "roll_angle_diff_mean",
+      "importance": 0.02415,
+      "importance_pct": 2.41
+    },
+    {
+      "rank": 13,
+      "feature": "pos_noise_mag",
+      "importance": 0.02355,
+      "importance_pct": 2.35
+    },
+    {
+      "rank": 14,
+      "feature": "posy_n",
+      "importance": 0.02244,
+      "importance_pct": 2.24
+    },
+    {
+      "rank": 15,
+      "feature": "roll_err_mean",
+      "importance": 0.02188,
+      "importance_pct": 2.19
+    },
+    {
+      "rank": 16,
+      "feature": "roll_err_max",
+      "importance": 0.02183,
+      "importance_pct": 2.18
+    },
+    {
+      "rank": 17,
+      "feature": "posx_n",
+      "importance": 0.0212,
+      "importance_pct": 2.12
+    },
+    {
+      "rank": 18,
+      "feature": "roll_spd_std",
+      "importance": 0.02118,
+      "importance_pct": 2.12
+    },
+    {
+      "rank": 19,
+      "feature": "roll_step_std",
+      "importance": 0.02082,
+      "importance_pct": 2.08
+    },
+    {
+      "rank": 20,
+      "feature": "accel_normal",
+      "importance": 0.02003,
+      "importance_pct": 2.0
+    },
+    {
+      "rank": 21,
+      "feature": "hedy",
+      "importance": 0.01952,
+      "importance_pct": 1.95
+    },
+    {
+      "rank": 22,
+      "feature": "hedx",
+      "importance": 0.01845,
+      "importance_pct": 1.85
+    },
+    {
+      "rank": 23,
+      "feature": "grid_sin_50",
+      "importance": 0.01731,
+      "importance_pct": 1.73
+    },
+    {
+      "rank": 24,
+      "feature": "grid_mod_25_x",
+      "importance": 0.01712,
+      "importance_pct": 1.71
+    },
+    {
+      "rank": 25,
+      "feature": "spdx",
+      "importance": 0.01661,
+      "importance_pct": 1.66
+    },
+    {
+      "rank": 26,
+      "feature": "grid_sin_25",
+      "importance": 0.01645,
+      "importance_pct": 1.64
+    },
+    {
+      "rank": 27,
+      "feature": "grid_mod_25_y",
+      "importance": 0.01603,
+      "importance_pct": 1.6
+    },
+    {
+      "rank": 28,
+      "feature": "curvature_proxy",
+      "importance": 0.01591,
+      "importance_pct": 1.59
+    },
+    {
+      "rank": 29,
+      "feature": "pos_to_noise",
+      "importance": 0.01583,
+      "importance_pct": 1.58
+    },
+    {
+      "rank": 30,
+      "feature": "aclx_n",
+      "importance": 0.01572,
+      "importance_pct": 1.57
+    },
+    {
+      "rank": 31,
+      "feature": "hed_spd_sin",
+      "importance": 0.01566,
+      "importance_pct": 1.57
+    },
+    {
+      "rank": 32,
+      "feature": "spdy",
+      "importance": 0.01544,
+      "importance_pct": 1.54
+    },
+    {
+      "rank": 33,
+      "feature": "aclx",
+      "importance": 0.01503,
+      "importance_pct": 1.5
+    },
+    {
+      "rank": 34,
+      "feature": "accel_mag",
+      "importance": 0.01435,
+      "importance_pct": 1.44
+    },
+    {
+      "rank": 35,
+      "feature": "acly_n",
+      "importance": 0.0139,
+      "importance_pct": 1.39
+    },
+    {
+      "rank": 36,
+      "feature": "vel_acc_cos",
+      "importance": 0.01376,
+      "importance_pct": 1.38
+    },
+    {
+      "rank": 37,
+      "feature": "speed_mag",
+      "importance": 0.0136,
+      "importance_pct": 1.36
+    },
+    {
+      "rank": 38,
+      "feature": "acly",
+      "importance": 0.01359,
+      "importance_pct": 1.36
+    },
+    {
+      "rank": 39,
+      "feature": "hed_spd_cos",
+      "importance": 0.01327,
+      "importance_pct": 1.33
+    },
+    {
+      "rank": 40,
+      "feature": "theta_hed",
+      "importance": 0.01275,
+      "importance_pct": 1.27
+    },
+    {
+      "rank": 41,
+      "feature": "theta_spd",
+      "importance": 0.0126,
+      "importance_pct": 1.26
+    },
+    {
+      "rank": 42,
+      "feature": "spd_pred_err",
+      "importance": 0.01228,
+      "importance_pct": 1.23
+    },
+    {
+      "rank": 43,
+      "feature": "replay_min_dist",
+      "importance": 0.01188,
+      "importance_pct": 1.19
+    },
+    {
+      "rank": 44,
+      "feature": "acl_noise_mag",
+      "importance": 0.01155,
+      "importance_pct": 1.15
+    },
+    {
+      "rank": 45,
+      "feature": "power_proxy",
+      "importance": 0.01147,
+      "importance_pct": 1.15
+    },
+    {
+      "rank": 46,
+      "feature": "accel_tangential",
+      "importance": 0.01039,
+      "importance_pct": 1.04
+    },
+    {
+      "rank": 47,
+      "feature": "jerk_mag",
+      "importance": 0.00951,
+      "importance_pct": 0.95
+    },
+    {
+      "rank": 48,
+      "feature": "kinetic_energy",
+      "importance": 0.00927,
+      "importance_pct": 0.93
+    },
+    {
+      "rank": 49,
+      "feature": "speed_imp",
+      "importance": 0.00914,
+      "importance_pct": 0.91
+    },
+    {
+      "rank": 50,
+      "feature": "angle_diff",
+      "importance": 0.00873,
+      "importance_pct": 0.87
+    },
+    {
+      "rank": 51,
+      "feature": "dvx",
+      "importance": 0.00857,
+      "importance_pct": 0.86
+    },
+    {
+      "rank": 52,
+      "feature": "dvy",
+      "importance": 0.00833,
+      "importance_pct": 0.83
+    },
+    {
+      "rank": 53,
+      "feature": "dx",
+      "importance": 0.00751,
+      "importance_pct": 0.75
+    },
+    {
+      "rank": 54,
+      "feature": "dy",
+      "importance": 0.00736,
+      "importance_pct": 0.74
+    },
+    {
+      "rank": 55,
+      "feature": "pos_trap_err",
+      "importance": 0.00703,
+      "importance_pct": 0.7
+    },
+    {
+      "rank": 56,
+      "feature": "speed_mismatch",
+      "importance": 0.00637,
+      "importance_pct": 0.64
+    },
+    {
+      "rank": 57,
+      "feature": "dhed",
+      "importance": 0.00619,
+      "importance_pct": 0.62
+    },
+    {
+      "rank": 58,
+      "feature": "dist_step",
+      "importance": 0.00603,
+      "importance_pct": 0.6
+    },
+    {
+      "rank": 59,
+      "feature": "pos_err_vs_noise",
+      "importance": 0.00499,
+      "importance_pct": 0.5
+    },
+    {
+      "rank": 60,
+      "feature": "pos_pred_err",
+      "importance": 0.00478,
+      "importance_pct": 0.48
+    },
+    {
+      "rank": 61,
+      "feature": "roll_dt_mean",
+      "importance": 0.00417,
+      "importance_pct": 0.42
+    },
+    {
+      "rank": 62,
+      "feature": "yaw_rate",
+      "importance": 0.00398,
+      "importance_pct": 0.4
+    },
+    {
+      "rank": 63,
+      "feature": "delta_theta_hed",
+      "importance": 0.00382,
+      "importance_pct": 0.38
+    },
+    {
+      "rank": 64,
+      "feature": "roll_same_pos_rate",
+      "importance": 0.00366,
+      "importance_pct": 0.37
+    },
+    {
+      "rank": 65,
+      "feature": "dt",
+      "importance": 0.0034,
+      "importance_pct": 0.34
+    },
+    {
+      "rank": 66,
+      "feature": "roll_dt_std",
+      "importance": 0.00229,
+      "importance_pct": 0.23
+    },
+    {
+      "rank": 67,
+      "feature": "roll_dt_min",
+      "importance": 0.00223,
+      "importance_pct": 0.22
+    },
+    {
+      "rank": 68,
+      "feature": "has_prev",
+      "importance": 0.00082,
+      "importance_pct": 0.08
+    },
+    {
+      "rank": 69,
+      "feature": "is_same_spd",
+      "importance": 0.00048,
+      "importance_pct": 0.05
+    },
+    {
+      "rank": 70,
+      "feature": "is_same_pos",
+      "importance": 0.00011,
+      "importance_pct": 0.01
+    },
+    {
+      "rank": 71,
+      "feature": "hedz_n",
+      "importance": 0.0,
+      "importance_pct": 0.0
+    },
+    {
+      "rank": 72,
+      "feature": "aclz_n",
+      "importance": 0.0,
+      "importance_pct": 0.0
+    },
+    {
+      "rank": 73,
+      "feature": "hedz",
+      "importance": 0.0,
+      "importance_pct": 0.0
+    },
+    {
+      "rank": 74,
+      "feature": "aclz",
+      "importance": 0.0,
+      "importance_pct": 0.0
+    },
+    {
+      "rank": 75,
+      "feature": "spdz_n",
+      "importance": 0.0,
+      "importance_pct": 0.0
+    },
+    {
+      "rank": 76,
+      "feature": "spdz",
+      "importance": 0.0,
+      "importance_pct": 0.0
+    },
+    {
+      "rank": 77,
+      "feature": "posz_n",
+      "importance": 0.0,
+      "importance_pct": 0.0
+    },
+    {
+      "rank": 78,
+      "feature": "posz",
+      "importance": 0.0,
+      "importance_pct": 0.0
+    },
+    {
+      "rank": 79,
+      "feature": "type",
+      "importance": 0.0,
+      "importance_pct": 0.0
+    }
+  ],
+  "confusion_matrix": [
+    [
+      59581,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      11,
+      31,
+      0,
+      0,
+      1,
+      1,
+      28,
+      0,
+      10
+    ],
+    [
+      11,
+      1823,
+      1,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      506,
+      0,
+      376,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      11,
+      1,
+      0,
+      1325,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      14,
+      0,
+      0,
+      0,
+      974,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      887,
+      0,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      0,
+      0,
+      0,
+      12,
+      1669,
+      0,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      3,
+      1471,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      27,
+      1,
+      1832,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      69,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      518,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      4,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1435,
+      213,
+      1,
+      0,
+      0,
+      0,
+      1,
+      11,
+      2,
+      8
+    ],
+    [
+      82,
+      0,
+      0,
+      0,
+      8,
+      0,
+      0,
+      12,
+      1,
+      10,
+      149,
+      1627,
+      0,
+      0,
+      0,
+      0,
+      2,
+      37,
+      0,
+      6
+    ],
+    [
+      524,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      6,
+      653,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      15,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      5575,
+      0,
+      33,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2379,
+      18,
+      0,
+      0,
+      4,
+      0
+    ],
+    [
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      145,
+      161,
+      2818,
+      5,
+      3,
+      0,
+      3
+    ],
+    [
+      532,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      7121,
+      3,
+      1,
+      10
+    ],
+    [
+      55,
+      0,
+      0,
+      0,
+      7,
+      2,
+      7,
+      0,
+      2,
+      2,
+      1,
+      37,
+      0,
+      0,
+      0,
+      1,
+      7,
+      777,
+      56,
+      278
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      0,
+      0,
+      36,
+      3485,
+      117
+    ],
+    [
+      18,
+      0,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      0,
+      24,
+      0,
+      0,
+      1,
+      230,
+      153,
+      1064
+    ]
+  ],
+  "models": {
+    "lightgbm": {
+      "model_name": "LightGBM Gradient Boosted Forest (VeReMi 20-Class)",
+      "algorithm": "LGBMClassifier",
+      "n_estimators": 400,
+      "metrics": {
+        "accuracy": 96.19,
+        "macro_precision": 93.88,
+        "weighted_precision": 96.18,
+        "macro_recall": 87.87,
+        "weighted_recall": 96.19,
+        "macro_f1": 90.01,
+        "weighted_f1": 95.99,
+        "auc_roc": 0.9837
+      },
+      "timing": {
+        "training_time_seconds": 199.49,
+        "testing_time_seconds": 31.57,
+        "per_sample_latency_ms": 0.3119
+      },
+      "roc_curve": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.135
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.1819
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.2182
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.2549
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.3046
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.3696
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.4776
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.9213
+        },
+        {
+          "fpr": 0.00689,
+          "tpr": 0.9593
+        },
+        {
+          "fpr": 0.04812,
+          "tpr": 0.9668
+        },
+        {
+          "fpr": 0.17879,
+          "tpr": 0.9735
+        },
+        {
+          "fpr": 0.35836,
+          "tpr": 0.9801
+        },
+        {
+          "fpr": 0.56715,
+          "tpr": 0.9868
+        },
+        {
+          "fpr": 0.79143,
+          "tpr": 0.9933
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0
+        }
+      ],
+      "per_class_performance": [
+        {
+          "class_id": 0,
+          "class_name": "Genuine / Normal BSM",
+          "precision": 96.99,
+          "recall": 99.86,
+          "f1_score": 98.4,
+          "support": 59667
+        },
+        {
+          "class_id": 1,
+          "class_name": "Constant Position Spoofing",
+          "precision": 99.95,
+          "recall": 99.18,
+          "f1_score": 99.56,
+          "support": 1838
+        },
+        {
+          "class_id": 2,
+          "class_name": "Constant Position Offset",
+          "precision": 98.43,
+          "recall": 42.63,
+          "f1_score": 59.49,
+          "support": 882
+        },
+        {
+          "class_id": 3,
+          "class_name": "Random Position Spoofing",
+          "precision": 99.55,
+          "recall": 98.37,
+          "f1_score": 98.95,
+          "support": 1347
+        },
+        {
+          "class_id": 4,
+          "class_name": "Random Position Offset",
+          "precision": 98.09,
+          "recall": 98.48,
+          "f1_score": 98.28,
+          "support": 989
+        },
+        {
+          "class_id": 5,
+          "class_name": "Constant Speed Anomaly",
+          "precision": 98.01,
+          "recall": 99.0,
+          "f1_score": 98.5,
+          "support": 896
+        },
+        {
+          "class_id": 6,
+          "class_name": "Constant Speed Offset",
+          "precision": 97.83,
+          "recall": 98.64,
+          "f1_score": 98.23,
+          "support": 1692
+        },
+        {
+          "class_id": 7,
+          "class_name": "Random Speed Anomaly",
+          "precision": 98.59,
+          "recall": 98.99,
+          "f1_score": 98.79,
+          "support": 1486
+        },
+        {
+          "class_id": 8,
+          "class_name": "Random Speed Offset",
+          "precision": 99.13,
+          "recall": 98.39,
+          "f1_score": 98.76,
+          "support": 1862
+        },
+        {
+          "class_id": 9,
+          "class_name": "Eventual Stop (Ghost Vehicle)",
+          "precision": 97.37,
+          "recall": 88.25,
+          "f1_score": 92.58,
+          "support": 587
+        },
+        {
+          "class_id": 10,
+          "class_name": "Disruptive Kinematics",
+          "precision": 90.03,
+          "recall": 85.57,
+          "f1_score": 87.74,
+          "support": 1677
+        },
+        {
+          "class_id": 11,
+          "class_name": "Data Playback (Message Replay)",
+          "precision": 85.72,
+          "recall": 84.13,
+          "f1_score": 84.92,
+          "support": 1934
+        },
+        {
+          "class_id": 12,
+          "class_name": "Delayed Stale Message",
+          "precision": 95.33,
+          "recall": 55.2,
+          "f1_score": 69.91,
+          "support": 1183
+        },
+        {
+          "class_id": 13,
+          "class_name": "DoS Random Channel Flooding",
+          "precision": 97.06,
+          "recall": 99.15,
+          "f1_score": 98.09,
+          "support": 5623
+        },
+        {
+          "class_id": 14,
+          "class_name": "DoS Disruptive Flooding",
+          "precision": 93.37,
+          "recall": 99.08,
+          "f1_score": 96.14,
+          "support": 2401
+        },
+        {
+          "class_id": 15,
+          "class_name": "Sybil Attack (Grid Pattern)",
+          "precision": 98.09,
+          "recall": 89.72,
+          "f1_score": 93.71,
+          "support": 3141
+        },
+        {
+          "class_id": 16,
+          "class_name": "Sybil Attack (Random Vehicle Footprint)",
+          "precision": 99.76,
+          "recall": 92.85,
+          "f1_score": 96.18,
+          "support": 7669
+        },
+        {
+          "class_id": 17,
+          "class_name": "Heading / Yaw Angle Spoofing",
+          "precision": 69.07,
+          "recall": 63.07,
+          "f1_score": 65.93,
+          "support": 1232
+        },
+        {
+          "class_id": 18,
+          "class_name": "Position Sudden Leap (Kinematic Jump)",
+          "precision": 94.14,
+          "recall": 95.66,
+          "f1_score": 94.89,
+          "support": 3643
+        },
+        {
+          "class_id": 19,
+          "class_name": "Acceleration Outlier",
+          "precision": 71.03,
+          "recall": 71.12,
+          "f1_score": 71.08,
+          "support": 1496
+        }
+      ],
+      "feature_importance_ranking": [
+        {
+          "rank": 1,
+          "feature": "hedx_n",
+          "importance": 0.02973,
+          "importance_pct": 2.97
+        },
+        {
+          "rank": 2,
+          "feature": "posy",
+          "importance": 0.02922,
+          "importance_pct": 2.92
+        },
+        {
+          "rank": 3,
+          "feature": "hed_noise_mag",
+          "importance": 0.02779,
+          "importance_pct": 2.78
+        },
+        {
+          "rank": 4,
+          "feature": "spd_noise_mag",
+          "importance": 0.02735,
+          "importance_pct": 2.73
+        },
+        {
+          "rank": 5,
+          "feature": "posx",
+          "importance": 0.02683,
+          "importance_pct": 2.68
+        },
+        {
+          "rank": 6,
+          "feature": "hedy_n",
+          "importance": 0.02672,
+          "importance_pct": 2.67
+        },
+        {
+          "rank": 7,
+          "feature": "spdx_n",
+          "importance": 0.02584,
+          "importance_pct": 2.58
+        },
+        {
+          "rank": 8,
+          "feature": "pos_ratio_xy",
+          "importance": 0.02569,
+          "importance_pct": 2.57
+        },
+        {
+          "rank": 9,
+          "feature": "spd_to_noise",
+          "importance": 0.02548,
+          "importance_pct": 2.55
+        },
+        {
+          "rank": 10,
+          "feature": "dist_center",
+          "importance": 0.02469,
+          "importance_pct": 2.47
+        },
+        {
+          "rank": 11,
+          "feature": "spdy_n",
+          "importance": 0.0243,
+          "importance_pct": 2.43
+        },
+        {
+          "rank": 12,
+          "feature": "roll_angle_diff_mean",
+          "importance": 0.02415,
+          "importance_pct": 2.41
+        },
+        {
+          "rank": 13,
+          "feature": "pos_noise_mag",
+          "importance": 0.02355,
+          "importance_pct": 2.35
+        },
+        {
+          "rank": 14,
+          "feature": "posy_n",
+          "importance": 0.02244,
+          "importance_pct": 2.24
+        },
+        {
+          "rank": 15,
+          "feature": "roll_err_mean",
+          "importance": 0.02188,
+          "importance_pct": 2.19
+        },
+        {
+          "rank": 16,
+          "feature": "roll_err_max",
+          "importance": 0.02183,
+          "importance_pct": 2.18
+        },
+        {
+          "rank": 17,
+          "feature": "posx_n",
+          "importance": 0.0212,
+          "importance_pct": 2.12
+        },
+        {
+          "rank": 18,
+          "feature": "roll_spd_std",
+          "importance": 0.02118,
+          "importance_pct": 2.12
+        },
+        {
+          "rank": 19,
+          "feature": "roll_step_std",
+          "importance": 0.02082,
+          "importance_pct": 2.08
+        },
+        {
+          "rank": 20,
+          "feature": "accel_normal",
+          "importance": 0.02003,
+          "importance_pct": 2.0
+        },
+        {
+          "rank": 21,
+          "feature": "hedy",
+          "importance": 0.01952,
+          "importance_pct": 1.95
+        },
+        {
+          "rank": 22,
+          "feature": "hedx",
+          "importance": 0.01845,
+          "importance_pct": 1.85
+        },
+        {
+          "rank": 23,
+          "feature": "grid_sin_50",
+          "importance": 0.01731,
+          "importance_pct": 1.73
+        },
+        {
+          "rank": 24,
+          "feature": "grid_mod_25_x",
+          "importance": 0.01712,
+          "importance_pct": 1.71
+        },
+        {
+          "rank": 25,
+          "feature": "spdx",
+          "importance": 0.01661,
+          "importance_pct": 1.66
+        },
+        {
+          "rank": 26,
+          "feature": "grid_sin_25",
+          "importance": 0.01645,
+          "importance_pct": 1.64
+        },
+        {
+          "rank": 27,
+          "feature": "grid_mod_25_y",
+          "importance": 0.01603,
+          "importance_pct": 1.6
+        },
+        {
+          "rank": 28,
+          "feature": "curvature_proxy",
+          "importance": 0.01591,
+          "importance_pct": 1.59
+        },
+        {
+          "rank": 29,
+          "feature": "pos_to_noise",
+          "importance": 0.01583,
+          "importance_pct": 1.58
+        },
+        {
+          "rank": 30,
+          "feature": "aclx_n",
+          "importance": 0.01572,
+          "importance_pct": 1.57
+        },
+        {
+          "rank": 31,
+          "feature": "hed_spd_sin",
+          "importance": 0.01566,
+          "importance_pct": 1.57
+        },
+        {
+          "rank": 32,
+          "feature": "spdy",
+          "importance": 0.01544,
+          "importance_pct": 1.54
+        },
+        {
+          "rank": 33,
+          "feature": "aclx",
+          "importance": 0.01503,
+          "importance_pct": 1.5
+        },
+        {
+          "rank": 34,
+          "feature": "accel_mag",
+          "importance": 0.01435,
+          "importance_pct": 1.44
+        },
+        {
+          "rank": 35,
+          "feature": "acly_n",
+          "importance": 0.0139,
+          "importance_pct": 1.39
+        },
+        {
+          "rank": 36,
+          "feature": "vel_acc_cos",
+          "importance": 0.01376,
+          "importance_pct": 1.38
+        },
+        {
+          "rank": 37,
+          "feature": "speed_mag",
+          "importance": 0.0136,
+          "importance_pct": 1.36
+        },
+        {
+          "rank": 38,
+          "feature": "acly",
+          "importance": 0.01359,
+          "importance_pct": 1.36
+        },
+        {
+          "rank": 39,
+          "feature": "hed_spd_cos",
+          "importance": 0.01327,
+          "importance_pct": 1.33
+        },
+        {
+          "rank": 40,
+          "feature": "theta_hed",
+          "importance": 0.01275,
+          "importance_pct": 1.27
+        },
+        {
+          "rank": 41,
+          "feature": "theta_spd",
+          "importance": 0.0126,
+          "importance_pct": 1.26
+        },
+        {
+          "rank": 42,
+          "feature": "spd_pred_err",
+          "importance": 0.01228,
+          "importance_pct": 1.23
+        },
+        {
+          "rank": 43,
+          "feature": "replay_min_dist",
+          "importance": 0.01188,
+          "importance_pct": 1.19
+        },
+        {
+          "rank": 44,
+          "feature": "acl_noise_mag",
+          "importance": 0.01155,
+          "importance_pct": 1.15
+        },
+        {
+          "rank": 45,
+          "feature": "power_proxy",
+          "importance": 0.01147,
+          "importance_pct": 1.15
+        },
+        {
+          "rank": 46,
+          "feature": "accel_tangential",
+          "importance": 0.01039,
+          "importance_pct": 1.04
+        },
+        {
+          "rank": 47,
+          "feature": "jerk_mag",
+          "importance": 0.00951,
+          "importance_pct": 0.95
+        },
+        {
+          "rank": 48,
+          "feature": "kinetic_energy",
+          "importance": 0.00927,
+          "importance_pct": 0.93
+        },
+        {
+          "rank": 49,
+          "feature": "speed_imp",
+          "importance": 0.00914,
+          "importance_pct": 0.91
+        },
+        {
+          "rank": 50,
+          "feature": "angle_diff",
+          "importance": 0.00873,
+          "importance_pct": 0.87
+        },
+        {
+          "rank": 51,
+          "feature": "dvx",
+          "importance": 0.00857,
+          "importance_pct": 0.86
+        },
+        {
+          "rank": 52,
+          "feature": "dvy",
+          "importance": 0.00833,
+          "importance_pct": 0.83
+        },
+        {
+          "rank": 53,
+          "feature": "dx",
+          "importance": 0.00751,
+          "importance_pct": 0.75
+        },
+        {
+          "rank": 54,
+          "feature": "dy",
+          "importance": 0.00736,
+          "importance_pct": 0.74
+        },
+        {
+          "rank": 55,
+          "feature": "pos_trap_err",
+          "importance": 0.00703,
+          "importance_pct": 0.7
+        },
+        {
+          "rank": 56,
+          "feature": "speed_mismatch",
+          "importance": 0.00637,
+          "importance_pct": 0.64
+        },
+        {
+          "rank": 57,
+          "feature": "dhed",
+          "importance": 0.00619,
+          "importance_pct": 0.62
+        },
+        {
+          "rank": 58,
+          "feature": "dist_step",
+          "importance": 0.00603,
+          "importance_pct": 0.6
+        },
+        {
+          "rank": 59,
+          "feature": "pos_err_vs_noise",
+          "importance": 0.00499,
+          "importance_pct": 0.5
+        },
+        {
+          "rank": 60,
+          "feature": "pos_pred_err",
+          "importance": 0.00478,
+          "importance_pct": 0.48
+        },
+        {
+          "rank": 61,
+          "feature": "roll_dt_mean",
+          "importance": 0.00417,
+          "importance_pct": 0.42
+        },
+        {
+          "rank": 62,
+          "feature": "yaw_rate",
+          "importance": 0.00398,
+          "importance_pct": 0.4
+        },
+        {
+          "rank": 63,
+          "feature": "delta_theta_hed",
+          "importance": 0.00382,
+          "importance_pct": 0.38
+        },
+        {
+          "rank": 64,
+          "feature": "roll_same_pos_rate",
+          "importance": 0.00366,
+          "importance_pct": 0.37
+        },
+        {
+          "rank": 65,
+          "feature": "dt",
+          "importance": 0.0034,
+          "importance_pct": 0.34
+        },
+        {
+          "rank": 66,
+          "feature": "roll_dt_std",
+          "importance": 0.00229,
+          "importance_pct": 0.23
+        },
+        {
+          "rank": 67,
+          "feature": "roll_dt_min",
+          "importance": 0.00223,
+          "importance_pct": 0.22
+        },
+        {
+          "rank": 68,
+          "feature": "has_prev",
+          "importance": 0.00082,
+          "importance_pct": 0.08
+        },
+        {
+          "rank": 69,
+          "feature": "is_same_spd",
+          "importance": 0.00048,
+          "importance_pct": 0.05
+        },
+        {
+          "rank": 70,
+          "feature": "is_same_pos",
+          "importance": 0.00011,
+          "importance_pct": 0.01
+        },
+        {
+          "rank": 71,
+          "feature": "hedz_n",
+          "importance": 0.0,
+          "importance_pct": 0.0
+        },
+        {
+          "rank": 72,
+          "feature": "aclz_n",
+          "importance": 0.0,
+          "importance_pct": 0.0
+        },
+        {
+          "rank": 73,
+          "feature": "hedz",
+          "importance": 0.0,
+          "importance_pct": 0.0
+        },
+        {
+          "rank": 74,
+          "feature": "aclz",
+          "importance": 0.0,
+          "importance_pct": 0.0
+        },
+        {
+          "rank": 75,
+          "feature": "spdz_n",
+          "importance": 0.0,
+          "importance_pct": 0.0
+        },
+        {
+          "rank": 76,
+          "feature": "spdz",
+          "importance": 0.0,
+          "importance_pct": 0.0
+        },
+        {
+          "rank": 77,
+          "feature": "posz_n",
+          "importance": 0.0,
+          "importance_pct": 0.0
+        },
+        {
+          "rank": 78,
+          "feature": "posz",
+          "importance": 0.0,
+          "importance_pct": 0.0
+        },
+        {
+          "rank": 79,
+          "feature": "type",
+          "importance": 0.0,
+          "importance_pct": 0.0
+        }
+      ],
+      "confusion_matrix": [
+        [
+          59581,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          11,
+          31,
+          0,
+          0,
+          1,
+          1,
+          28,
+          0,
+          10
+        ],
+        [
+          11,
+          1823,
+          1,
+          2,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          506,
+          0,
+          376,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          11,
+          1,
+          0,
+          1325,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          14,
+          0,
+          0,
+          0,
+          974,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          887,
+          0,
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          0,
+          12,
+          1669,
+          0,
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          4,
+          3,
+          1471,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          27,
+          1,
+          1832,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          69,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          518,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1435,
+          213,
+          1,
+          0,
+          0,
+          0,
+          1,
+          11,
+          2,
+          8
+        ],
+        [
+          82,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          12,
+          1,
+          10,
+          149,
+          1627,
+          0,
+          0,
+          0,
+          0,
+          2,
+          37,
+          0,
+          6
+        ],
+        [
+          524,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          653,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          15,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          5575,
+          0,
+          33,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2379,
+          18,
+          0,
+          0,
+          4,
+          0
+        ],
+        [
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          145,
+          161,
+          2818,
+          5,
+          3,
+          0,
+          3
+        ],
+        [
+          532,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          7121,
+          3,
+          1,
+          10
+        ],
+        [
+          55,
+          0,
+          0,
+          0,
+          7,
+          2,
+          7,
+          0,
+          2,
+          2,
+          1,
+          37,
+          0,
+          0,
+          0,
+          1,
+          7,
+          777,
+          56,
+          278
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          5,
+          0,
+          0,
+          36,
+          3485,
+          117
+        ],
+        [
+          18,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          24,
+          0,
+          0,
+          1,
+          230,
+          153,
+          1064
+        ]
+      ]
+    },
+    "random_forest": {
+      "model_name": "Random Forest Classifier (VeReMi 20-Class)",
+      "algorithm": "RandomForestClassifier",
+      "n_estimators": 200,
+      "metrics": {
+        "accuracy": 94.96,
+        "macro_precision": 91.67,
+        "weighted_precision": 94.63,
+        "macro_recall": 84.99,
+        "weighted_recall": 94.96,
+        "macro_f1": 86.76,
+        "weighted_f1": 94.39,
+        "auc_roc": 0.9709
+      },
+      "timing": {
+        "training_time_seconds": 147.21,
+        "testing_time_seconds": 3.5,
+        "per_sample_latency_ms": 0.0345
+      },
+      "roc_curve": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0
+        },
+        {
+          "fpr": 3e-05,
+          "tpr": 0.8441
+        },
+        {
+          "fpr": 0.00173,
+          "tpr": 0.9262
+        },
+        {
+          "fpr": 0.02122,
+          "tpr": 0.9345
+        },
+        {
+          "fpr": 0.07686,
+          "tpr": 0.9412
+        },
+        {
+          "fpr": 0.14983,
+          "tpr": 0.9476
+        },
+        {
+          "fpr": 0.23008,
+          "tpr": 0.9547
+        },
+        {
+          "fpr": 0.31847,
+          "tpr": 0.9611
+        },
+        {
+          "fpr": 0.41576,
+          "tpr": 0.967
+        },
+        {
+          "fpr": 0.51181,
+          "tpr": 0.9726
+        },
+        {
+          "fpr": 0.59525,
+          "tpr": 0.9784
+        },
+        {
+          "fpr": 0.68933,
+          "tpr": 0.9841
+        },
+        {
+          "fpr": 0.7724,
+          "tpr": 0.9896
+        },
+        {
+          "fpr": 0.86213,
+          "tpr": 0.9936
+        },
+        {
+          "fpr": 0.94885,
+          "tpr": 0.9966
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0
+        }
+      ],
+      "training_curve": [
+        {
+          "epoch": 4,
+          "trees": 10,
+          "oobError": 0.0397,
+          "trainLoss": 0.0023,
+          "valLoss": 0.0397,
+          "trainAcc": 99.77,
+          "valAcc": 96.03,
+          "f1": 95.93
+        },
+        {
+          "epoch": 8,
+          "trees": 25,
+          "oobError": 0.037,
+          "trainLoss": 0.0009,
+          "valLoss": 0.037,
+          "trainAcc": 99.91,
+          "valAcc": 96.3,
+          "f1": 96.15
+        },
+        {
+          "epoch": 12,
+          "trees": 50,
+          "oobError": 0.0354,
+          "trainLoss": 0.0005,
+          "valLoss": 0.0354,
+          "trainAcc": 99.95,
+          "valAcc": 96.46,
+          "f1": 96.27
+        },
+        {
+          "epoch": 16,
+          "trees": 100,
+          "oobError": 0.0355,
+          "trainLoss": 0.0004,
+          "valLoss": 0.0355,
+          "trainAcc": 99.96,
+          "valAcc": 96.45,
+          "f1": 96.28
+        },
+        {
+          "epoch": 20,
+          "trees": 150,
+          "oobError": 0.0354,
+          "trainLoss": 0.0003,
+          "valLoss": 0.0354,
+          "trainAcc": 99.97,
+          "valAcc": 96.46,
+          "f1": 96.28
+        },
+        {
+          "epoch": 24,
+          "trees": 200,
+          "oobError": 0.0349,
+          "trainLoss": 0.0003,
+          "valLoss": 0.0349,
+          "trainAcc": 99.97,
+          "valAcc": 96.51,
+          "f1": 96.33
+        }
+      ],
+      "per_class_performance": [
+        {
+          "class_id": 0,
+          "class_name": "Genuine / Normal BSM",
+          "precision": 95.03,
+          "recall": 99.88,
+          "f1_score": 97.4,
+          "support": 59667
+        },
+        {
+          "class_id": 1,
+          "class_name": "Constant Position",
+          "precision": 100.0,
+          "recall": 98.86,
+          "f1_score": 99.43,
+          "support": 1838
+        },
+        {
+          "class_id": 2,
+          "class_name": "Constant Position Offset",
+          "precision": 51.35,
+          "recall": 2.15,
+          "f1_score": 4.13,
+          "support": 882
+        },
+        {
+          "class_id": 3,
+          "class_name": "Random Position",
+          "precision": 99.39,
+          "recall": 97.48,
+          "f1_score": 98.43,
+          "support": 1347
+        },
+        {
+          "class_id": 4,
+          "class_name": "Random Position Offset",
+          "precision": 97.99,
+          "recall": 98.58,
+          "f1_score": 98.29,
+          "support": 989
+        },
+        {
+          "class_id": 5,
+          "class_name": "Constant Speed",
+          "precision": 99.33,
+          "recall": 99.11,
+          "f1_score": 99.22,
+          "support": 896
+        },
+        {
+          "class_id": 6,
+          "class_name": "Constant Speed Offset",
+          "precision": 97.17,
+          "recall": 99.47,
+          "f1_score": 98.31,
+          "support": 1692
+        },
+        {
+          "class_id": 7,
+          "class_name": "Random Speed",
+          "precision": 98.72,
+          "recall": 98.99,
+          "f1_score": 98.86,
+          "support": 1486
+        },
+        {
+          "class_id": 8,
+          "class_name": "Random Speed Offset",
+          "precision": 99.07,
+          "recall": 97.69,
+          "f1_score": 98.38,
+          "support": 1862
+        },
+        {
+          "class_id": 9,
+          "class_name": "Eventual Stop",
+          "precision": 97.0,
+          "recall": 88.25,
+          "f1_score": 92.42,
+          "support": 587
+        },
+        {
+          "class_id": 10,
+          "class_name": "Disruptive",
+          "precision": 83.53,
+          "recall": 87.72,
+          "f1_score": 85.57,
+          "support": 1677
+        },
+        {
+          "class_id": 11,
+          "class_name": "Data Playback (Replay)",
+          "precision": 86.7,
+          "recall": 76.84,
+          "f1_score": 81.47,
+          "support": 1934
+        },
+        {
+          "class_id": 12,
+          "class_name": "Delayed Message (Stale)",
+          "precision": 98.94,
+          "recall": 55.45,
+          "f1_score": 71.07,
+          "support": 1183
+        },
+        {
+          "class_id": 13,
+          "class_name": "DoS Random Flooding",
+          "precision": 97.01,
+          "recall": 99.68,
+          "f1_score": 98.32,
+          "support": 5623
+        },
+        {
+          "class_id": 14,
+          "class_name": "DoS Disruptive Flooding",
+          "precision": 93.65,
+          "recall": 99.5,
+          "f1_score": 96.49,
+          "support": 2401
+        },
+        {
+          "class_id": 15,
+          "class_name": "Sybil Grid Pattern",
+          "precision": 99.51,
+          "recall": 89.62,
+          "f1_score": 94.3,
+          "support": 3141
+        },
+        {
+          "class_id": 16,
+          "class_name": "Sybil Random Vehicle Footprint",
+          "precision": 99.47,
+          "recall": 81.21,
+          "f1_score": 89.42,
+          "support": 7669
+        },
+        {
+          "class_id": 17,
+          "class_name": "Heading / Yaw Spoofing",
+          "precision": 72.8,
+          "recall": 60.39,
+          "f1_score": 66.02,
+          "support": 1232
+        },
+        {
+          "class_id": 18,
+          "class_name": "Position Sudden Jump",
+          "precision": 92.84,
+          "recall": 98.87,
+          "f1_score": 95.76,
+          "support": 3643
+        },
+        {
+          "class_id": 19,
+          "class_name": "Acceleration Outlier",
+          "precision": 73.85,
+          "recall": 70.05,
+          "f1_score": 71.9,
+          "support": 1496
+        }
+      ],
+      "feature_importance_ranking": [
+        {
+          "rank": 1,
+          "feature": "roll_err_max",
+          "importance": 0.05049,
+          "importance_pct": 5.05
+        },
+        {
+          "rank": 2,
+          "feature": "roll_err_mean",
+          "importance": 0.04886,
+          "importance_pct": 4.89
+        },
+        {
+          "rank": 3,
+          "feature": "roll_step_std",
+          "importance": 0.04208,
+          "importance_pct": 4.21
+        },
+        {
+          "rank": 4,
+          "feature": "roll_spd_std",
+          "importance": 0.0407,
+          "importance_pct": 4.07
+        },
+        {
+          "rank": 5,
+          "feature": "spd_pred_err",
+          "importance": 0.0362,
+          "importance_pct": 3.62
+        },
+        {
+          "rank": 6,
+          "feature": "roll_dt_mean",
+          "importance": 0.03354,
+          "importance_pct": 3.35
+        },
+        {
+          "rank": 7,
+          "feature": "speed_imp",
+          "importance": 0.0313,
+          "importance_pct": 3.13
+        },
+        {
+          "rank": 8,
+          "feature": "replay_min_dist",
+          "importance": 0.03031,
+          "importance_pct": 3.03
+        },
+        {
+          "rank": 9,
+          "feature": "dt",
+          "importance": 0.03023,
+          "importance_pct": 3.02
+        },
+        {
+          "rank": 10,
+          "feature": "pos_trap_err",
+          "importance": 0.02756,
+          "importance_pct": 2.76
+        },
+        {
+          "rank": 11,
+          "feature": "pos_pred_err",
+          "importance": 0.02656,
+          "importance_pct": 2.66
+        },
+        {
+          "rank": 12,
+          "feature": "accel_normal",
+          "importance": 0.02576,
+          "importance_pct": 2.58
+        },
+        {
+          "rank": 13,
+          "feature": "speed_mismatch",
+          "importance": 0.02507,
+          "importance_pct": 2.51
+        },
+        {
+          "rank": 14,
+          "feature": "roll_dt_min",
+          "importance": 0.02504,
+          "importance_pct": 2.5
+        },
+        {
+          "rank": 15,
+          "feature": "roll_same_pos_rate",
+          "importance": 0.02473,
+          "importance_pct": 2.47
+        },
+        {
+          "rank": 16,
+          "feature": "speed_mag",
+          "importance": 0.02184,
+          "importance_pct": 2.18
+        },
+        {
+          "rank": 17,
+          "feature": "dist_step",
+          "importance": 0.02127,
+          "importance_pct": 2.13
+        },
+        {
+          "rank": 18,
+          "feature": "pos_err_vs_noise",
+          "importance": 0.01974,
+          "importance_pct": 1.97
+        },
+        {
+          "rank": 19,
+          "feature": "roll_angle_diff_mean",
+          "importance": 0.01877,
+          "importance_pct": 1.88
+        },
+        {
+          "rank": 20,
+          "feature": "kinetic_energy",
+          "importance": 0.01836,
+          "importance_pct": 1.84
+        },
+        {
+          "rank": 21,
+          "feature": "curvature_proxy",
+          "importance": 0.01655,
+          "importance_pct": 1.65
+        },
+        {
+          "rank": 22,
+          "feature": "pos_to_noise",
+          "importance": 0.01649,
+          "importance_pct": 1.65
+        },
+        {
+          "rank": 23,
+          "feature": "is_same_spd",
+          "importance": 0.01594,
+          "importance_pct": 1.59
+        },
+        {
+          "rank": 24,
+          "feature": "hed_spd_sin",
+          "importance": 0.01442,
+          "importance_pct": 1.44
+        },
+        {
+          "rank": 25,
+          "feature": "yaw_rate",
+          "importance": 0.01306,
+          "importance_pct": 1.31
+        },
+        {
+          "rank": 26,
+          "feature": "spd_to_noise",
+          "importance": 0.01261,
+          "importance_pct": 1.26
+        },
+        {
+          "rank": 27,
+          "feature": "jerk_mag",
+          "importance": 0.01208,
+          "importance_pct": 1.21
+        },
+        {
+          "rank": 28,
+          "feature": "angle_diff",
+          "importance": 0.01104,
+          "importance_pct": 1.1
+        },
+        {
+          "rank": 29,
+          "feature": "roll_dt_std",
+          "importance": 0.01076,
+          "importance_pct": 1.08
+        },
+        {
+          "rank": 30,
+          "feature": "spdx",
+          "importance": 0.01067,
+          "importance_pct": 1.07
+        },
+        {
+          "rank": 31,
+          "feature": "delta_theta_hed",
+          "importance": 0.01053,
+          "importance_pct": 1.05
+        },
+        {
+          "rank": 32,
+          "feature": "spdy",
+          "importance": 0.01016,
+          "importance_pct": 1.02
+        },
+        {
+          "rank": 33,
+          "feature": "accel_mag",
+          "importance": 0.01012,
+          "importance_pct": 1.01
+        },
+        {
+          "rank": 34,
+          "feature": "posx",
+          "importance": 0.01004,
+          "importance_pct": 1.0
+        },
+        {
+          "rank": 35,
+          "feature": "hed_spd_cos",
+          "importance": 0.00958,
+          "importance_pct": 0.96
+        },
+        {
+          "rank": 36,
+          "feature": "is_same_pos",
+          "importance": 0.00956,
+          "importance_pct": 0.96
+        },
+        {
+          "rank": 37,
+          "feature": "spd_noise_mag",
+          "importance": 0.00937,
+          "importance_pct": 0.94
+        },
+        {
+          "rank": 38,
+          "feature": "posy",
+          "importance": 0.00912,
+          "importance_pct": 0.91
+        },
+        {
+          "rank": 39,
+          "feature": "hed_noise_mag",
+          "importance": 0.00904,
+          "importance_pct": 0.9
+        },
+        {
+          "rank": 40,
+          "feature": "dhed",
+          "importance": 0.00883,
+          "importance_pct": 0.88
+        },
+        {
+          "rank": 41,
+          "feature": "hedx_n",
+          "importance": 0.00812,
+          "importance_pct": 0.81
+        },
+        {
+          "rank": 42,
+          "feature": "pos_ratio_xy",
+          "importance": 0.00811,
+          "importance_pct": 0.81
+        },
+        {
+          "rank": 43,
+          "feature": "vel_acc_cos",
+          "importance": 0.00806,
+          "importance_pct": 0.81
+        },
+        {
+          "rank": 44,
+          "feature": "dist_center",
+          "importance": 0.00799,
+          "importance_pct": 0.8
+        },
+        {
+          "rank": 45,
+          "feature": "pos_noise_mag",
+          "importance": 0.00781,
+          "importance_pct": 0.78
+        },
+        {
+          "rank": 46,
+          "feature": "spdx_n",
+          "importance": 0.00773,
+          "importance_pct": 0.77
+        },
+        {
+          "rank": 47,
+          "feature": "dvx",
+          "importance": 0.00751,
+          "importance_pct": 0.75
+        },
+        {
+          "rank": 48,
+          "feature": "hedy_n",
+          "importance": 0.00745,
+          "importance_pct": 0.74
+        },
+        {
+          "rank": 49,
+          "feature": "power_proxy",
+          "importance": 0.00684,
+          "importance_pct": 0.68
+        },
+        {
+          "rank": 50,
+          "feature": "dvy",
+          "importance": 0.00669,
+          "importance_pct": 0.67
+        },
+        {
+          "rank": 51,
+          "feature": "spdy_n",
+          "importance": 0.00657,
+          "importance_pct": 0.66
+        },
+        {
+          "rank": 52,
+          "feature": "posy_n",
+          "importance": 0.00657,
+          "importance_pct": 0.66
+        },
+        {
+          "rank": 53,
+          "feature": "theta_spd",
+          "importance": 0.00635,
+          "importance_pct": 0.64
+        },
+        {
+          "rank": 54,
+          "feature": "posx_n",
+          "importance": 0.00619,
+          "importance_pct": 0.62
+        },
+        {
+          "rank": 55,
+          "feature": "accel_tangential",
+          "importance": 0.00612,
+          "importance_pct": 0.61
+        },
+        {
+          "rank": 56,
+          "feature": "grid_mod_25_x",
+          "importance": 0.00549,
+          "importance_pct": 0.55
+        },
+        {
+          "rank": 57,
+          "feature": "aclx",
+          "importance": 0.00544,
+          "importance_pct": 0.54
+        },
+        {
+          "rank": 58,
+          "feature": "acly",
+          "importance": 0.00497,
+          "importance_pct": 0.5
+        },
+        {
+          "rank": 59,
+          "feature": "hedy",
+          "importance": 0.00481,
+          "importance_pct": 0.48
+        },
+        {
+          "rank": 60,
+          "feature": "hedx",
+          "importance": 0.0048,
+          "importance_pct": 0.48
+        },
+        {
+          "rank": 61,
+          "feature": "grid_mod_25_y",
+          "importance": 0.0046,
+          "importance_pct": 0.46
+        },
+        {
+          "rank": 62,
+          "feature": "theta_hed",
+          "importance": 0.00435,
+          "importance_pct": 0.43
+        },
+        {
+          "rank": 63,
+          "feature": "grid_sin_50",
+          "importance": 0.00404,
+          "importance_pct": 0.4
+        },
+        {
+          "rank": 64,
+          "feature": "dx",
+          "importance": 0.00403,
+          "importance_pct": 0.4
+        },
+        {
+          "rank": 65,
+          "feature": "dy",
+          "importance": 0.00397,
+          "importance_pct": 0.4
+        },
+        {
+          "rank": 66,
+          "feature": "grid_sin_25",
+          "importance": 0.0037,
+          "importance_pct": 0.37
+        },
+        {
+          "rank": 67,
+          "feature": "acly_n",
+          "importance": 0.00355,
+          "importance_pct": 0.35
+        },
+        {
+          "rank": 68,
+          "feature": "aclx_n",
+          "importance": 0.00336,
+          "importance_pct": 0.34
+        },
+        {
+          "rank": 69,
+          "feature": "acl_noise_mag",
+          "importance": 0.00327,
+          "importance_pct": 0.33
+        },
+        {
+          "rank": 70,
+          "feature": "has_prev",
+          "importance": 0.00311,
+          "importance_pct": 0.31
+        },
+        {
+          "rank": 71,
+          "feature": "hedz_n",
+          "importance": 0.0,
+          "importance_pct": 0.0
+        },
+        {
+          "rank": 72,
+          "feature": "aclz_n",
+          "importance": 0.0,
+          "importance_pct": 0.0
+        },
+        {
+          "rank": 73,
+          "feature": "hedz",
+          "importance": 0.0,
+          "importance_pct": 0.0
+        },
+        {
+          "rank": 74,
+          "feature": "aclz",
+          "importance": 0.0,
+          "importance_pct": 0.0
+        },
+        {
+          "rank": 75,
+          "feature": "spdz_n",
+          "importance": 0.0,
+          "importance_pct": 0.0
+        },
+        {
+          "rank": 76,
+          "feature": "spdz",
+          "importance": 0.0,
+          "importance_pct": 0.0
+        },
+        {
+          "rank": 77,
+          "feature": "posz_n",
+          "importance": 0.0,
+          "importance_pct": 0.0
+        },
+        {
+          "rank": 78,
+          "feature": "posz",
+          "importance": 0.0,
+          "importance_pct": 0.0
+        },
+        {
+          "rank": 79,
+          "feature": "type",
+          "importance": 0.0,
+          "importance_pct": 0.0
+        }
+      ],
+      "confusion_matrix": [
+        [
+          59597,
+          0,
+          18,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          7,
+          0,
+          0,
+          1,
+          1,
+          25,
+          0,
+          11
+        ],
+        [
+          17,
+          1817,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          863,
+          0,
+          19,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          14,
+          0,
+          0,
+          1313,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          19,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          14,
+          0,
+          0,
+          0,
+          975,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          888,
+          0,
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1683,
+          0,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          4,
+          0,
+          1471,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          4,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          40,
+          0,
+          1819,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          69,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          518,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          5,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1471,
+          177,
+          0,
+          0,
+          0,
+          0,
+          3,
+          10,
+          2,
+          7
+        ],
+        [
+          88,
+          0,
+          0,
+          3,
+          10,
+          0,
+          0,
+          13,
+          2,
+          10,
+          268,
+          1486,
+          0,
+          0,
+          0,
+          0,
+          18,
+          29,
+          0,
+          7
+        ],
+        [
+          524,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          656,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          15,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          5605,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2389,
+          5,
+          0,
+          0,
+          7,
+          0
+        ],
+        [
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          149,
+          161,
+          2815,
+          4,
+          3,
+          0,
+          3
+        ],
+        [
+          1405,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          0,
+          0,
+          0,
+          4,
+          6228,
+          5,
+          0,
+          23
+        ],
+        [
+          75,
+          0,
+          0,
+          0,
+          7,
+          2,
+          9,
+          0,
+          5,
+          2,
+          1,
+          36,
+          0,
+          0,
+          0,
+          1,
+          7,
+          744,
+          61,
+          282
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          3602,
+          34
+        ],
+        [
+          21,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          24,
+          0,
+          0,
+          0,
+          199,
+          201,
+          1048
+        ]
+      ]
+    }
+  },
+  "deployed_model": "lightgbm"
+}
